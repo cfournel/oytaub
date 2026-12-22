@@ -11,4 +11,5 @@ Static site served by GitHub Pages at https://oytaub.com: the Oytaub home page, 
 - Privacy policy addresses are declared in Google Play: never move them.
 - Raft Diner's privacy policy: its source of truth is `resto-radeau/docs/PRIVACY_POLICY.md`;
   keep the five languages here (en, fr, es, de, pt) in sync with it.
+- `googled06b8089a39a28d4.html` proves ownership to Google Search Console: keep it.
 - `app-ads.txt` must stay at the root of the domain declared as the developer website on Google Play.
