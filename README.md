@@ -3,7 +3,9 @@
 Static site served by GitHub Pages at https://oytaub.com: the Oytaub home page, `app-ads.txt`
 (Google AdMob) and the privacy policies of Oytaub's apps.
 
-- Home pages (one per language) and product list: `portal.py`, styles in `assets/site.css`.
+- Home pages (one per language) and product list: `portal.py`, styles in `assets/site.css`
+  (inlined into each page by the build). Questions and answers: `FAQ` in `portal.py`; they feed the page,
+  the structured data and `llms.txt`. Keep them true when a product changes.
   Link a product to a store only once it is published there; until then `soon=True`.
 - Policy texts: `build.py`. After any edit run `python3 build.py` and commit the generated HTML.
 - Privacy policy addresses are declared in Google Play: never move them.

@@ -1,0 +1,49 @@
+# Oytaub
+
+> Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, and PigWars, a pig auto-battler for browser and Android. Raft Diner, a balancing game for Android, is coming soon.
+
+## Games and apps
+
+- **Onira** (App for Android phones): Self-hypnosis sessions for sleep, stress and anxiety, narrated aloud while you close your eyes. Free, no account. A one-time purchase removes the ads.
+  - Website: https://onirahypno.com/
+  - Google Play: https://play.google.com/store/apps/details?id=com.oytaub.mindease
+  - Privacy policy: https://onirahypno.com/privacy/
+- **HydroPulse** (App for Wear OS watches): Water reminders that follow your heart rate, your activity and the weather, not a timer. One-time purchase. No ads, no subscription, no account.
+  - Website: https://gethydropulse.com/
+  - Google Play: https://play.google.com/store/apps/details?id=oytaub.hydropulse.app
+  - Privacy policy: https://gethydropulse.com/privacy/
+- **PigWars** (Game for browser and Android): Build a pig, choose its skills, then watch it fight on its own. Free, early version. A pig that nobody revives is gone for good.
+  - Website: https://pigwars.app/
+  - Google Play: https://play.google.com/store/apps/details?id=com.oytaub.pigwars
+  - Privacy policy: https://pigwars.app/privacy
+- **Raft Diner** (Game for Android): Seat hungry animals in a floating diner and keep the raft from tipping over. Called Resto Radeau in Français.
+  - Coming soon to Google Play
+  - Privacy policy: https://oytaub.com/raft-diner/privacy/
+
+## Questions and answers
+
+### Which games and apps are free?
+
+Onira and PigWars are free and show ads. In Onira, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription.
+
+### Do I need an account?
+
+No account is needed for Onira or HydroPulse.
+
+### Which devices do they run on?
+
+Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android.
+
+### Which languages are available?
+
+Onira and HydroPulse are available in English, French, Spanish, German and Portuguese.
+
+## This site
+
+- [English](https://oytaub.com/)
+- [Français](https://oytaub.com/fr/)
+- [Español](https://oytaub.com/es/)
+- [Deutsch](https://oytaub.com/de/)
+- [Português](https://oytaub.com/pt/)
+
+Contact: contact@oytaub.com

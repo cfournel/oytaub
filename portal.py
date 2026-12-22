@@ -5,12 +5,16 @@ its picture in assets/ and its colours in assets/site.css.
 Only link to a store page once the product is really published there; until then use
 soon=True, which shows the "coming soon" line instead of the buttons.
 """
-import html, json
+import datetime, html, json, os, re
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
 
 SITE = 'https://oytaub.com'
 CONTACT = 'contact@oytaub.com'
 PLAY = 'https://play.google.com/store/apps/details?id='
 LANGS = [('en', 'English'), ('fr', 'Français'), ('es', 'Español'), ('de', 'Deutsch'), ('pt', 'Português')]
+
+LOCALE = {'en': 'en_US', 'fr': 'fr_FR', 'es': 'es_ES', 'de': 'de_DE', 'pt': 'pt_BR'}
 
 
 def path(lang):
@@ -18,24 +22,24 @@ def path(lang):
 
 
 PRODUCTS = [
-    dict(id='onira', name='Onira', play='com.oytaub.mindease', site='https://onirahypno.com{lang}', label='onirahypno.com',
+    dict(id='onira', name='Onira', os='Android', cat='HealthApplication', play='com.oytaub.mindease', site='https://onirahypno.com{lang}', label='onirahypno.com',
          privacy='https://onirahypno.com/privacy/',
-         art='<div class="phone"><img src="/assets/onira-{l}.webp" width="540" height="1200" alt="{alt}"></div>'),
-    dict(id='hydro', name='HydroPulse', play='oytaub.hydropulse.app', site='https://gethydropulse.com{lang}', label='gethydropulse.com',
+         art='<div class="phone"><img src="/assets/onira-{l}.webp" srcset="/assets/onira-300-{l}.webp 300w, /assets/onira-{l}.webp 540w" sizes="(max-width:560px) 216px, (max-width:860px) 236px, min(18vw, 276px)" width="540" height="1200" fetchpriority="high" alt="{alt}"></div>'),
+    dict(id='hydro', name='HydroPulse', os='Wear OS 3.0+', cat='HealthApplication', play='oytaub.hydropulse.app', site='https://gethydropulse.com{lang}', label='gethydropulse.com',
          privacy='https://gethydropulse.com/privacy/',
-         art='<div class="watch"><img src="/assets/hydropulse.webp" width="400" height="400" alt="{alt}"></div>'),
-    dict(id='pig', name='PigWars', play='com.oytaub.pigwars', site='https://pigwars.app/', label='pigwars.app',
+         art='<div class="watch"><img src="/assets/hydropulse.webp" width="400" height="400" loading="lazy" alt="{alt}"></div>'),
+    dict(id='pig', name='PigWars', os='Android, Web browser', cat='GameApplication', play='com.oytaub.pigwars', site='https://pigwars.app/', label='pigwars.app',
          web='https://pigwars.app/play', privacy='https://pigwars.app/privacy',
-         art='<img src="/assets/pigwars.webp" width="358" height="426" alt="{alt}">'),
-    dict(id='raft', name='Raft Diner', names={'fr': 'Resto Radeau'}, soon=True,
+         art='<img src="/assets/pigwars.webp" width="358" height="426" loading="lazy" alt="{alt}">'),
+    dict(id='raft', name='Raft Diner', os='Android', cat='GameApplication', names={'fr': 'Resto Radeau'}, soon=True,
          privacy='/raft-diner/privacy{lang}',
-         art='<img src="/assets/raft-diner.webp" width="1600" height="708" alt="{alt}">'),
+         art='<img src="/assets/raft-diner.webp" srcset="/assets/raft-diner-960.webp 960w, /assets/raft-diner.webp 1600w" sizes="(max-width:560px) 660px, (max-width:860px) 100vw, max(50vw, 725px)" width="1600" height="708" loading="lazy" alt="{alt}">'),
 ]
 
 # For each product: kind, description, facts, picture description.
 T = {
     'en': dict(
-        title='Oytaub – Independent games and apps', h1='Games to play and apps that look after you',
+        title='Oytaub – Independent Android games, wellness and Wear OS apps', h1='Games to play and apps that look after you',
         desc='Oytaub publishes independent games and apps: Onira, HydroPulse, PigWars and, soon, Raft Diner.',
         skip='Skip to the games and apps', badge='Get {n} on Google Play', web='Play in your browser', soon='Coming soon to Google Play',
         contact='Contact', contact_p='A question, a bug, an idea? Write to us.', privacy='Privacy policies',
@@ -44,16 +48,16 @@ T = {
         pig=('Game for browser and Android', 'Build a pig, choose its skills, then watch it fight on its own.', 'Free, early version. A pig that nobody revives is gone for good.', 'A pink pig running with its arms wide open'),
         raft=('Game for Android', 'Seat hungry animals in a floating diner and keep the raft from tipping over.', '', 'A rabbit, a cat, a pig and a hippo at their tables on a tilting raft')),
     'fr': dict(
-        title='Oytaub – Jeux et applications indépendants', h1='Des jeux pour s’amuser, des applis pour aller mieux',
+        title='Oytaub – Jeux Android indépendants, applis bien-être et Wear OS', h1='Des jeux pour s’amuser, des applis pour aller mieux',
         desc='Oytaub publie des jeux et des applications indépendants : Onira, HydroPulse, PigWars et bientôt Resto Radeau.',
         skip='Aller aux jeux et applications', badge='Télécharger {n} sur Google Play', web='Jouer dans le navigateur', soon='Bientôt sur Google Play',
-        contact='Contact', contact_p='Une question, un bug, une idée ? Écrivez-nous.', privacy='Politiques de confidentialité',
+        contact='Contact', contact_p='Une question, un bug, une idée ? Écrivez-nous.', privacy='Politiques de confidentialité',
         onira=('Application pour téléphones Android', 'Des séances d’auto-hypnose pour le sommeil, le stress et l’anxiété, racontées à voix haute pendant que vous fermez les yeux.', 'Gratuit, sans compte. Un achat unique retire les publicités.', 'Écran d’accueil d’Onira le soir, avec la liste des séances'),
         hydro=('Application pour montres Wear OS', 'Des rappels pour boire qui suivent votre fréquence cardiaque, votre activité et la météo, pas un minuteur.', 'Achat unique. Ni publicité, ni abonnement, ni compte.', 'HydroPulse sur une montre : équilibre à 49 %, boire 100 mL'),
         pig=('Jeu pour navigateur et Android', 'Créez un cochon, choisissez ses compétences, puis regardez-le se battre tout seul.', 'Gratuit, version en développement. Un cochon que personne ne ranime est perdu pour de bon.', 'Un cochon rose qui court les bras grands ouverts'),
         raft=('Jeu pour Android', 'Installez des animaux affamés dans un resto flottant et empêchez le radeau de chavirer.', '', 'Un lapin, un chat, un cochon et un hippopotame attablés sur un radeau qui penche')),
     'es': dict(
-        title='Oytaub – Juegos y aplicaciones independientes', h1='Juegos para divertirse y apps que te cuidan',
+        title='Oytaub – Juegos Android independientes, apps de bienestar y Wear OS', h1='Juegos para divertirse y apps que te cuidan',
         desc='Oytaub publica juegos y aplicaciones independientes: Onira, HydroPulse, PigWars y, muy pronto, Raft Diner.',
         skip='Ir a los juegos y aplicaciones', badge='Descargar {n} en Google Play', web='Jugar en el navegador', soon='Muy pronto en Google Play',
         contact='Contacto', contact_p='¿Una pregunta, un error, una idea? Escríbenos.', privacy='Políticas de privacidad',
@@ -62,7 +66,7 @@ T = {
         pig=('Juego para navegador y Android', 'Crea un cerdo, elige sus habilidades y mira cómo pelea él solo.', 'Gratis, versión en desarrollo. Un cerdo al que nadie reanima se pierde para siempre.', 'Un cerdo rosa que corre con los brazos abiertos'),
         raft=('Juego para Android', 'Sienta a animales hambrientos en un restaurante flotante y evita que la balsa vuelque.', '', 'Un conejo, un gato, un cerdo y un hipopótamo a la mesa en una balsa inclinada')),
     'de': dict(
-        title='Oytaub – Unabhängige Spiele und Apps', h1='Spiele, die Spaß machen, und Apps, die dir guttun',
+        title='Oytaub – Unabhängige Android-Spiele, Wellness- und Wear-OS-Apps', h1='Spiele, die Spaß machen, und Apps, die dir guttun',
         desc='Oytaub veröffentlicht unabhängige Spiele und Apps: Onira, HydroPulse, PigWars und bald Raft Diner.',
         skip='Zu den Spielen und Apps', badge='{n} bei Google Play herunterladen', web='Im Browser spielen', soon='Bald bei Google Play',
         contact='Kontakt', contact_p='Eine Frage, ein Fehler, eine Idee? Schreib uns.', privacy='Datenschutzerklärungen',
@@ -71,7 +75,7 @@ T = {
         pig=('Spiel für Browser und Android', 'Erstelle ein Schwein, wähle seine Fähigkeiten und sieh zu, wie es allein kämpft.', 'Kostenlos, frühe Version. Ein Schwein, das niemand wiederbelebt, ist für immer weg.', 'Ein rosa Schwein, das mit ausgebreiteten Armen rennt'),
         raft=('Spiel für Android', 'Setze hungrige Tiere an die Tische eines schwimmenden Restaurants und halte das Floß im Gleichgewicht.', '', 'Hase, Katze, Schwein und Nilpferd an ihren Tischen auf einem kippenden Floß')),
     'pt': dict(
-        title='Oytaub – Jogos e aplicativos independentes', h1='Jogos para se divertir e apps que cuidam de você',
+        title='Oytaub – Jogos Android independentes, apps de bem-estar e Wear OS', h1='Jogos para se divertir e apps que cuidam de você',
         desc='A Oytaub publica jogos e aplicativos independentes: Onira, HydroPulse, PigWars e, em breve, Raft Diner.',
         skip='Ir para os jogos e aplicativos', badge='Baixar {n} no Google Play', web='Jogar no navegador', soon='Em breve no Google Play',
         contact='Contato', contact_p='Uma dúvida, um erro, uma ideia? Escreva para nós.', privacy='Políticas de privacidade',
@@ -79,6 +83,71 @@ T = {
         hydro=('Aplicativo para relógios Wear OS', 'Lembretes de água que seguem o seu pulso, a sua atividade e o clima, não um cronômetro.', 'Compra única. Sem anúncios, sem assinatura, sem conta.', 'HydroPulse em um relógio: saldo em 49%, beber 100 mL'),
         pig=('Jogo para navegador e Android', 'Crie um porco, escolha as habilidades dele e veja-o lutar sozinho.', 'Grátis, versão em desenvolvimento. Um porco que ninguém reanima se perde para sempre.', 'Um porco rosa correndo de braços abertos'),
         raft=('Jogo para Android', 'Acomode animais famintos em um restaurante flutuante e não deixe a balsa virar.', '', 'Um coelho, um gato, um porco e um hipopótamo à mesa em uma balsa inclinada')),
+}
+
+
+# Questions and answers: shown on the page, in the structured data and (English) in llms.txt.
+FAQ = {
+    'en': dict(about='About Oytaub', items=[
+        ('What does Oytaub publish?',
+         'Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, and PigWars, a pig auto-battler for browser and Android. Raft Diner, a balancing game for Android, is coming soon.'),
+        ('Which games and apps are free?',
+         'Onira and PigWars are free and show ads. In Onira, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription.'),
+        ('Do I need an account?',
+         'No account is needed for Onira or HydroPulse.'),
+        ('Which devices do they run on?',
+         'Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android.'),
+        ('Which languages are available?',
+         'Onira and HydroPulse are available in English, French, Spanish, German and Portuguese.'),
+    ]),
+    'fr': dict(about='À propos d’Oytaub', items=[
+        ('Que publie Oytaub ?',
+         'Oytaub est un éditeur indépendant de jeux et d’applications. Il publie Onira, une application d’auto-hypnose pour Android, HydroPulse, un rappel pour boire de l’eau sur les montres Wear OS, et PigWars, un jeu de combats automatiques de cochons pour navigateur et Android. Resto Radeau, un jeu d’équilibre pour Android, arrive bientôt.'),
+        ('Quels jeux et applications sont gratuits ?',
+         'Onira et PigWars sont gratuits et affichent des publicités. Dans Onira, un achat unique les retire. HydroPulse s’achète une seule fois, sans publicité ni abonnement.'),
+        ('Faut-il créer un compte ?',
+         'Aucun compte n’est nécessaire pour Onira ni pour HydroPulse.'),
+        ('Sur quels appareils fonctionnent-ils ?',
+         'Onira fonctionne sur les téléphones Android. HydroPulse fonctionne sur les montres équipées de Wear OS 3.0 ou plus récent, comme la Pixel Watch et la Galaxy Watch 4 ou plus récente. PigWars se joue dans un navigateur ou sur Android.'),
+        ('Quelles langues sont disponibles ?',
+         'Onira et HydroPulse sont disponibles en français, anglais, espagnol, allemand et portugais.'),
+    ]),
+    'es': dict(about='Sobre Oytaub', items=[
+        ('¿Qué publica Oytaub?',
+         'Oytaub es un editor independiente de juegos y aplicaciones. Publica Onira, una aplicación de autohipnosis para Android, HydroPulse, un recordatorio para beber agua en relojes Wear OS, y PigWars, un juego de combates automáticos de cerdos para navegador y Android. Raft Diner, un juego de equilibrio para Android, llegará muy pronto.'),
+        ('¿Qué juegos y aplicaciones son gratis?',
+         'Onira y PigWars son gratis y muestran anuncios. En Onira, un pago único los quita. HydroPulse se compra una sola vez, sin anuncios ni suscripción.'),
+        ('¿Hace falta crear una cuenta?',
+         'No hace falta ninguna cuenta para Onira ni para HydroPulse.'),
+        ('¿En qué dispositivos funcionan?',
+         'Onira funciona en móviles Android. HydroPulse funciona en relojes con Wear OS 3.0 o posterior, como Pixel Watch y Galaxy Watch 4 o posterior. PigWars se juega en un navegador o en Android.'),
+        ('¿Qué idiomas están disponibles?',
+         'Onira y HydroPulse están disponibles en español, inglés, francés, alemán y portugués.'),
+    ]),
+    'de': dict(about='Über Oytaub', items=[
+        ('Was veröffentlicht Oytaub?',
+         'Oytaub ist ein unabhängiger Anbieter von Spielen und Apps. Oytaub veröffentlicht Onira, eine Selbsthypnose-App für Android, HydroPulse, eine Trinkerinnerung für Wear-OS-Uhren, und PigWars, einen Schweine-Auto-Battler für Browser und Android. Raft Diner, ein Balancespiel für Android, erscheint bald.'),
+        ('Welche Spiele und Apps sind kostenlos?',
+         'Onira und PigWars sind kostenlos und zeigen Werbung. In Onira entfernt ein einmaliger Kauf die Werbung. HydroPulse wird einmalig gekauft, ohne Werbung und ohne Abo.'),
+        ('Brauche ich ein Konto?',
+         'Für Onira und HydroPulse ist kein Konto nötig.'),
+        ('Auf welchen Geräten laufen sie?',
+         'Onira läuft auf Android-Handys. HydroPulse läuft auf Uhren mit Wear OS 3.0 oder neuer, etwa Pixel Watch und Galaxy Watch 4 oder neuer. PigWars spielst du im Browser oder auf Android.'),
+        ('Welche Sprachen gibt es?',
+         'Onira und HydroPulse gibt es auf Deutsch, Englisch, Französisch, Spanisch und Portugiesisch.'),
+    ]),
+    'pt': dict(about='Sobre a Oytaub', items=[
+        ('O que a Oytaub publica?',
+         'A Oytaub é uma editora independente de jogos e aplicativos. Ela publica o Onira, um aplicativo de auto-hipnose para Android, o HydroPulse, um lembrete de água para relógios Wear OS, e o PigWars, um jogo de batalhas automáticas de porcos para navegador e Android. O Raft Diner, um jogo de equilíbrio para Android, chega em breve.'),
+        ('Quais jogos e aplicativos são grátis?',
+         'Onira e PigWars são grátis e exibem anúncios. No Onira, uma compra única remove os anúncios. O HydroPulse é comprado uma única vez, sem anúncios e sem assinatura.'),
+        ('Preciso criar uma conta?',
+         'Não é preciso ter conta para usar o Onira nem o HydroPulse.'),
+        ('Em quais aparelhos eles funcionam?',
+         'O Onira funciona em celulares Android. O HydroPulse funciona em relógios com Wear OS 3.0 ou mais recente, como Pixel Watch e Galaxy Watch 4 ou mais recente. O PigWars roda no navegador ou no Android.'),
+        ('Quais idiomas estão disponíveis?',
+         'Onira e HydroPulse estão disponíveis em português, inglês, francês, espanhol e alemão.'),
+    ]),
 }
 
 
@@ -90,7 +159,7 @@ def tile(p, lang):
         go = f'<p class="soon">{t["soon"]}</p>'
     else:
         web = f'<a class="btn" href="{p["web"]}">{t["web"]}</a>' if p.get('web') else ''
-        go = (f'<div class="go">{web}<a href="{PLAY}{p["play"]}"><img src="/assets/badges/{lang}.png" width="564" height="168" '
+        go = (f'<div class="go">{web}<a href="{PLAY}{p["play"]}"><img src="/assets/badges/{lang}.webp" width="175" height="52" loading="lazy" '
               f'alt="{e(t["badge"].format(n=name))}"></a><a class="site" href="{p["site"].format(lang=path(lang))}">{p["label"]}</a></div>')
     facts = f'<p class="facts">{facts}</p>' if facts else ''
     return (f'<article class="tile {p["id"]}"><div class="txt"><p class="kind">{kind}</p><h2>{name}</h2>'
@@ -103,9 +172,10 @@ def home(lang):
     alts = ''.join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{path(c)}">\n' for c, _ in LANGS)
     langs = ''.join(f'<li><a href="{path(c)}" lang="{c}" hreflang="{c}"{" aria-current=page" if c == lang else ""}>{n}</a></li>' for c, n in LANGS)
     policies = ''.join(f'<li><a href="{p["privacy"].format(lang=path(lang))}">{p.get("names", {}).get(lang, p["name"])}</a></li>' for p in PRODUCTS)
-    ld = json.dumps({'@context': 'https://schema.org', '@type': 'Organization', 'name': 'Oytaub', 'url': SITE + '/',
-                     'logo': SITE + '/assets/icon-512.png', 'email': CONTACT,
-                     'sameAs': ['https://play.google.com/store/apps/dev?id=8013150125250994565']}, ensure_ascii=False)
+    faq = ''.join(f'<div><h3>{e(q)}</h3><p>{e(a)}</p></div>' for q, a in FAQ[lang]['items'])
+    ld = json.dumps(structured(lang), ensure_ascii=False).replace('</', '<\\/')
+    with open(os.path.join(ROOT, 'assets/site.css'), encoding='utf-8') as f:
+        css = re.sub(r'\s*\n\s*', '', re.sub(r'/\*.*?\*/', '', f.read(), flags=re.S))
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -123,10 +193,14 @@ def home(lang):
 <meta property="og:title" content="{e(t["title"])}">
 <meta property="og:description" content="{e(t["desc"])}">
 <meta property="og:url" content="{url}">
+<meta property="og:locale" content="{LOCALE[lang]}">
 <meta property="og:image" content="{SITE}/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(t["desc"])}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<style>{css}</style>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -136,6 +210,7 @@ def home(lang):
 <main class="tiles" id="products">
 {chr(10).join(tile(p, lang) for p in PRODUCTS)}
 </main>
+<section class="faq"><h2>{FAQ[lang]["about"]}</h2>{faq}</section>
 <footer class="end">
 <div><h2>{t["contact"]}</h2><p>{t["contact_p"]}</p><a class="mail" href="mailto:{CONTACT}">{CONTACT}</a></div>
 <div><h2>{t["privacy"]}</h2><ul>{policies}</ul></div>
@@ -145,10 +220,62 @@ def home(lang):
 '''
 
 
-def sitemap(extra):
-    urls = [path(c) for c, _ in LANGS] + extra
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+def structured(lang):
+    """schema.org graph: who Oytaub is, the products, the questions and answers. Only facts shown on the page."""
+    t, org = T[lang], {'@id': SITE + '/#oytaub'}
+    apps = []
+    for p in PRODUCTS:
+        kind, lead, facts, _ = t[p['id']]
+        name = p.get('names', {}).get(lang, p['name'])
+        app = {'@type': ['VideoGame', 'MobileApplication'] if p['cat'] == 'GameApplication' else 'MobileApplication',
+               'name': name, 'description': lead, 'operatingSystem': p['os'], 'applicationCategory': p['cat'], 'publisher': org}
+        if name != p['name']:
+            app['alternateName'] = p['name']
+        if not p.get('soon'):
+            app.update(url=p['site'].format(lang=path(lang)), installUrl=PLAY + p['play'], sameAs=[PLAY + p['play']])
+        apps.append(app)
+    return {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'Organization', **org, 'name': 'Oytaub', 'url': SITE + '/', 'description': FAQ[lang]['items'][0][1],
+         'logo': SITE + '/assets/icon-512.png', 'email': CONTACT,
+         'sameAs': ['https://play.google.com/store/apps/dev?id=8013150125250994565']},
+        {'@type': 'WebSite', '@id': SITE + '/#website', 'name': 'Oytaub', 'url': SITE + '/', 'publisher': org,
+         'inLanguage': [c for c, _ in LANGS]},
+        {'@type': 'ItemList', 'name': t['title'],
+         'itemListElement': [{'@type': 'ListItem', 'position': i, 'item': a} for i, a in enumerate(apps, 1)]},
+        {'@type': 'FAQPage', 'inLanguage': lang, 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ[lang]['items']]},
+    ]}
+
+
+def sitemap(policies):
+    """policies: {lang: address}. Every address lists its translations."""
+    today, out = datetime.date.today().isoformat(), []
+    for group in ({c: path(c) for c, _ in LANGS}, policies):
+        links = ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{u}"/>' for c, u in group.items())
+        links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{group["en"]}"/>'
+        out += [f'<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod>{links}</url>' for u in group.values()]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(out) + '\n</urlset>\n')
+
+
+def llms():
+    """llms.txt: the site in plain text for AI assistants."""
+    t, out = T['en'], ['# Oytaub', '', '> ' + FAQ['en']['items'][0][1], '', '## Games and apps', '']
+    for p in PRODUCTS:
+        kind, lead, facts, _ = t[p['id']]
+        also = ''.join(f' Called {n} in {dict(LANGS)[c]}.' for c, n in p.get('names', {}).items())
+        out.append(f'- **{p["name"]}** ({kind}): {lead} {facts}'.rstrip() + also)
+        if p.get('soon'):
+            out.append(f'  - {t["soon"]}')
+        else:
+            out += [f'  - Website: {p["site"].format(lang="/")}', f'  - Google Play: {PLAY}{p["play"]}']
+        privacy = p['privacy'].format(lang='/')
+        out.append(f'  - Privacy policy: {SITE + privacy if privacy.startswith("/") else privacy}')
+    out += ['', '## Questions and answers', '']
+    for q, a in FAQ['en']['items'][1:]:
+        out += [f'### {q}', '', a, '']
+    out += ['## This site', ''] + [f'- [{n}]({SITE}{path(c)})' for c, n in LANGS] + ['', f'Contact: {CONTACT}', '']
+    return '\n'.join(out)
 
 
 NOT_FOUND = '''<!DOCTYPE html>

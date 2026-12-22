@@ -15,7 +15,7 @@ UPDATED = {'en': 'December 22, 2026', 'fr': '22 décembre 2026', 'es': '22 de di
 CONTACT = 'contact@oytaub.com'
 
 CSS = """
-:root{--ink:#3b2a1a;--soft:#6b5644;--sea:#2f8fb8;--sand:#fff6df;--card:#fffdf7}
+:root{--ink:#3b2a1a;--soft:#6b5644;--sea:#1b6a8f;--sand:#fff6df;--card:#fffdf7}
 *{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--sand) linear-gradient(#bfe6f5,#e9f6fb 280px,var(--sand) 280px) no-repeat}
 main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
 header{display:flex;align-items:center;gap:14px;margin-bottom:24px}header img{width:64px;height:64px;border-radius:14px;box-shadow:0 2px 8px #0002}
@@ -154,6 +154,8 @@ P['pt'] = dict(
 
 
 def page(lang, title, body, desc, canonical):
+    alts = ''.join(f'<link rel="alternate" hreflang="{h}" href="https://oytaub.com/raft-diner/privacy/{"" if c == "en" else c + "/"}">\n'
+                   for h, c in [(c, c) for c, _ in LANGS] + [('x-default', 'en')])
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -162,7 +164,7 @@ def page(lang, title, body, desc, canonical):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="https://oytaub.com{canonical}">
-<link rel="icon" href="/raft-diner/icon.png">
+{alts}<link rel="icon" href="/raft-diner/icon.png">
 <style>{CSS}</style>
 </head>
 <body><main>
@@ -177,7 +179,7 @@ def policy(lang):
     d = P[lang]
     url = '/raft-diner/privacy/' + ('' if lang == 'en' else lang + '/')
     nav = ' '.join(f'<b>{n}</b>' if c == lang else f'<a href="/raft-diner/privacy/{"" if c == "en" else c + "/"}" hreflang="{c}">{n}</a>' for c, n in LANGS)
-    out = [f'<header><img src="/raft-diner/icon.png" alt=""><div><h1>{d["title"]}</h1><div class="muted">{d["updated"]}{UPDATED[lang]}</div></div></header>',
+    out = [f'<header><img src="/raft-diner/icon-128.webp" width="64" height="64" alt=""><div><h1>{d["title"]}</h1><div class="muted">{d["updated"]}{UPDATED[lang]}</div></div></header>',
            f'<nav class="langs">{nav}</nav>', '<div class="card">', f'<p>{d["intro"]}</p>']
     for h, paras in d['sections']:
         out.append(f'<h2>{h}</h2>')
@@ -202,5 +204,6 @@ for c, _ in LANGS:
 policies = [policy(c) for c, _ in LANGS]
 for url, text in policies:
     write(url, text)
-for name, text in (('sitemap.xml', portal.sitemap([url for url, _ in policies])), ('404.html', portal.NOT_FOUND)):
+for name, text in (('sitemap.xml', portal.sitemap({c: url for (c, _), (url, _) in zip(LANGS, policies)})),
+                   ('llms.txt', portal.llms()), ('404.html', portal.NOT_FOUND)):
     open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(text)
