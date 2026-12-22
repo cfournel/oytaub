@@ -1,6 +1,6 @@
 # Oytaub
 
-> Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, and PigWars, a pig auto-battler for browser and Android. Raft Diner, a balancing game for Android, is coming soon.
+> Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, PigWars, a pig auto-battler for browser and Android, and Raft Diner, a balancing game for Android.
 
 ## Games and apps
 
@@ -16,23 +16,23 @@
   - Website: https://pigwars.app/
   - Google Play: https://play.google.com/store/apps/details?id=com.oytaub.pigwars
   - Privacy policy: https://pigwars.app/privacy
-- **Raft Diner** (Game for Android): Seat hungry animals in a floating diner and keep the raft from tipping over. Called Resto Radeau in Français.
-  - Coming soon to Google Play
+- **Raft Diner** (Game for Android): Seat hungry animals in a floating diner and keep the raft from tipping over. Free. A one-time purchase removes the ads. Called Resto Radeau in Français.
+  - Google Play: https://play.google.com/store/apps/details?id=com.oytaub.raftdiner
   - Privacy policy: https://oytaub.com/raft-diner/privacy/
 
 ## Questions and answers
 
 ### Which games and apps are free?
 
-Onira and PigWars are free and show ads. In Onira, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription.
+Onira, PigWars and Raft Diner are free and show ads. In Onira and Raft Diner, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription.
 
 ### Do I need an account?
 
-No account is needed for Onira or HydroPulse.
+No account is needed for Onira, HydroPulse or Raft Diner.
 
 ### Which devices do they run on?
 
-Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android.
+Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android. Raft Diner runs on Android.
 
 ### Which languages are available?
 
