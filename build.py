@@ -3,14 +3,16 @@
 Pages are generated from the texts below; commit the generated HTML too.
 The Raft Diner privacy policy's source of truth is resto-radeau/docs/PRIVACY_POLICY.md:
 change it there first, then here, in every language.
+The home pages (texts and products) are in portal.py.
 """
 import html, os
+
+import portal
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 UPDATED = {'en': 'December 22, 2026', 'fr': '22 décembre 2026', 'es': '22 de diciembre de 2026',
            'de': '22. Dezember 2026', 'pt': '22 de dezembro de 2026'}
 CONTACT = 'contact@oytaub.com'
-PLAY = 'https://play.google.com/store/apps/details?id=com.oytaub.raftdiner'
 
 CSS = """
 :root{--ink:#3b2a1a;--soft:#6b5644;--sea:#2f8fb8;--sand:#fff6df;--card:#fffdf7}
@@ -188,19 +190,6 @@ def policy(lang):
     return url, page(lang, d['title'], '\n'.join(out), d['title'], url)
 
 
-def home():
-    body = f'''<header><div><h1>Oytaub</h1><div class="muted">Independent games and apps · Jeux et applications indépendants</div></div></header>
-<div class="card apps">
-<div class="app"><img src="/raft-diner/icon.png" alt="Raft Diner"><div><b>Raft Diner</b> (Resto Radeau)<br>
-<span class="muted">Seat hungry animals in a floating diner and keep the raft from tipping over.</span><br>
-<a href="{PLAY}">Google Play</a> · <a href="/raft-diner/privacy/">Privacy policy</a> · <a href="/raft-diner/privacy/fr/">Confidentialité</a></div></div>
-<div class="app"><div><b>Onira</b><br><span class="muted">Hypnosis for sleep and stress · Hypnose pour le sommeil et le stress.</span><br>
-<a href="https://onirahypno.com/">onirahypno.com</a></div></div>
-</div>
-<p class="muted">Contact: <a href="mailto:{CONTACT}">{CONTACT}</a></p>'''
-    return page('en', 'Oytaub – Independent games and apps', body, 'Oytaub publishes independent games and apps: Raft Diner, Onira.', '/')
-
-
 def write(url, text):
     path = os.path.join(ROOT, url.strip('/'), 'index.html') if url != '/' else os.path.join(ROOT, 'index.html')
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -208,6 +197,10 @@ def write(url, text):
     print('wrote', os.path.relpath(path, ROOT))
 
 
-write('/', home())
 for c, _ in LANGS:
-    write(*policy(c))
+    write(portal.path(c), portal.home(c))
+policies = [policy(c) for c, _ in LANGS]
+for url, text in policies:
+    write(url, text)
+for name, text in (('sitemap.xml', portal.sitemap([url for url, _ in policies])), ('404.html', portal.NOT_FOUND)):
+    open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(text)
