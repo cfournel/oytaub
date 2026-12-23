@@ -1,10 +1,12 @@
 (function () {
   'use strict';
-  var L = window.Logic, S = window.Stories, Z = window.Puzzles, A = window.Art, Portal = window.Portal;
+  var L = window.Logic, S = window.Stories, Z = window.Puzzles, A = window.Art, Portal = window.Portal, I = window.I18n;
   var KEY = 'enigme-du-jour.1', TRIES = 2, HINTS = 2;
-  var SHARE_URL = window.ENIGME_URL || ''; // posée par la version du site (tools/site.py)
+  /* Site : adresse du jeu et langue de la page, posées par tools/site.py. */
+  var SITE = window.ENIGME_SITE || '', PRIVACY = 'https://oytaub.com/enigme-du-jour/privacy/';
+  var app = false, T, U, TEXT; // app Android ? ; textes de la langue (i18n.js), raccourci T.ui, affaires et excuses
   var $ = function (id) { return document.getElementById(id); };
-  var save = { days: {}, vu: 0, muet: 0 }, cur = null, sel = -1, tick = 0;
+  var save = { v: 2, days: {}, vu: 0, muet: 0 }, cur = null, sel = -1, tick = 0;
 
   /* ---- jours ---- */
   function today() {
@@ -12,12 +14,18 @@
     return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(S.START[0], S.START[1], S.START[2])) / 864e5);
   }
   function dateOf(n) { return new Date(S.START[0], S.START[1], S.START[2] + n); }
-  function longDate(n) { var t = dateOf(n).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); }
+  function longDate(n) { var t = dateOf(n).toLocaleDateString(T.locale, { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); }
   function load(n) {
-    var k = (n % Z.length + Z.length) % Z.length, z = Z[k], c = S.CASES[k], light = S.light(dateOf(k)) ? 1 : 0;
+    var k = (n % Z.length + Z.length) % Z.length, z = Z[k], c = TEXT.c[k], light = S.light(dateOf(k)) ? 1 : 0;
     var sus = z.p.map(function (a) { return Object.assign({ light: light, id: a[0], hat: a[1], glasses: a[2], scarf: a[3], coat: a[4], item: a[5] }, S.CAST[a[0]]); });
     return { n: n, title: c[0], bg: c[1], season: S.season(dateOf(n)), intro: c[2], fin: c[3], sus: sus, st: z.s, m: z.m, sol: L.solutions(sus, z.s, z.m)[0] };
   }
+  function cap(t) { return t[0].toUpperCase() + t.slice(1); }
+  function says(i) { return T.say(cur.st[i], i, cur.sus); }
+  function done(n) { return (save.days[n] || {}).done; }
+  /* Dans l'app : un indice et un essai de plus contre une vidéo (gratuits après l'achat). */
+  function tries(d) { return TRIES + (d.extra ? 1 : 0); }
+  function hints() { return HINTS + (app ? 1 : 0); }
   function day(n) { return save.days[n] || (save.days[n] = { t: 0, marks: {}, out: [], err: [], hints: [], done: 0, live: n === today() ? 1 : 0 }); }
   function store() { Portal.setItem(KEY, JSON.stringify(save)); }
   function streak() {
@@ -42,14 +50,28 @@
       if (k === 'indice') { note(880, 0, .2); note(1175, .09, .3); }
     } catch (e) { /* pas de son, le jeu continue */ }
   }
-  function drawSound() {
-    $('b-son').innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>' + (save.muet ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>') + '</svg>';
-    $('b-son').setAttribute('aria-label', save.muet ? 'Remettre le son' : 'Couper le son');
+
+  /* ---- langue ---- */
+  function guess() {
+    var l = Portal.locale().slice(0, 2);
+    return I.LANGS.some(function (x) { return x[0] === l; }) ? l : 'en';
+  }
+  function setLang(l) {
+    return new Promise(function (ok, ko) {
+      if (window.Cases && window.Cases[l]) return ok();
+      var e = document.createElement('script'); e.src = 'js/cases/' + l + '.js' + (window.ENIGME_V || ''); e.onload = ok; e.onerror = ko; document.head.appendChild(e);
+    }).then(function () {
+      T = I.make(l); U = T.ui; TEXT = window.Cases[l];
+      document.documentElement.lang = T.locale;
+      document.documentElement.style.setProperty('--q', '"' + T.q[0] + '" "' + T.q[1] + '"');
+      document.title = U('title'); $('titre').textContent = U('title');
+      [['b-aide', 'aide'], ['b-jours', 'jours'], ['b-regl', 'reglages']].forEach(function (x) { $(x[0]).setAttribute('aria-label', U(x[1])); $(x[0]).title = U(x[1]); });
+    });
   }
 
   /* ---- écrans ---- */
   function show(id) { ['accueil', 'jeu', 'fin'].forEach(function (x) { $(x).hidden = x !== id; }); clearInterval(tick); scrollTo(0, 0); }
-  function rule(c) { return L.NUM[c.m][0].toUpperCase() + L.NUM[c.m].slice(1) + ' personnes mentent, dont le coupable.'; }
+  function rule(c) { return cap(U('rule', { K: T.num[c.m] })); }
 
   function open(n) {
     if (cur && !$('jeu').hidden) Portal.gameplayStop();
@@ -58,8 +80,8 @@
     if (d && d.done) return end(false);
     show('accueil');
     $('accueil').innerHTML = '<div class="cadre">' + A.photo(cur.sus, cur.bg, cur.season) + '</div><div class="txt">' +
-      '<p class="date">' + longDate(n) + ', enquête n° ' + (n + 1) + '</p><h2>' + cur.title + '</h2><p>' + cur.intro + '</p><p class="regle">' + rule(cur) + '</p>' +
-      '<div class="rang"><button class="rouge" id="b-go">' + (d ? 'Reprendre l’enquête' : 'Mener l’enquête') + '</button>' + (n !== today() ? '<button class="blanc" id="b-auj">Enquête du jour</button>' : '') + '</div></div>';
+      '<p class="date">' + U('num', { d: longDate(n), n: n + 1 }) + '</p><h2>' + cur.title + '</h2><p>' + cur.intro + '</p><p class="regle">' + rule(cur) + '</p>' +
+      '<div class="rang"><button class="rouge" id="b-go">' + U(d ? 'resume' : 'go') + '</button>' + (n !== today() ? '<button class="blanc" id="b-auj">' + U('daily') + '</button>' : '') + '</div></div>';
     $('accueil').querySelectorAll('.who').forEach(function (g) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.style.cursor = 'default'; });
     $('b-go').onclick = function () { sound('clic'); play(); if (!save.vu) help(); };
     if ($('b-auj')) $('b-auj').onclick = function () { open(today()); };
@@ -70,7 +92,7 @@
     $('jeu').innerHTML = '<div class="gauche"><div class="tete"><h2>' + cur.title + '</h2><p>' + cur.intro + '</p></div><div class="cadre" id="photo">' + A.photo(cur.sus, cur.bg, cur.season) + '</div>' +
       '<div class="barre"><button class="blanc" id="b-ind"></button><button class="rouge" id="b-acc"></button></div></div>' +
       '<div class="droite"><p class="compte" style="margin-bottom:10px"><span>' + rule(cur) + '</span><b id="nb"></b></p><ol>' + cur.sus.map(function (p, i) {
-        return '<li class="temoin" data-i="' + i + '"><button class="pt" aria-label="Fiche : ' + p.name + '">' + A.portrait(p, i) + '</button><div><p class="nom">' + p.name + ' <span>' + p.job + '</span></p><q>' + L.say(cur.st[i], i, cur.sus) + '</q></div><div class="choix"></div></li>';
+        return '<li class="temoin" data-i="' + i + '"><button class="pt" aria-label="' + U('card', { A: p }) + '">' + A.portrait(p, i) + '</button><div><p class="nom">' + p.name + ' <span>' + T.jobs[p.id] + '</span></p><q>' + says(i) + '</q></div><div class="choix"></div></li>';
       }).join('') + '</ol></div>';
     $('jeu').querySelectorAll('.who').forEach(function (g) {
       var i = +g.dataset.i;
@@ -81,6 +103,7 @@
     $('b-ind').onclick = hint; $('b-acc').onclick = function () { accuse(-1); };
     paint();
     tick = setInterval(function () { if (!document.hidden) { d.t++; if (d.t % 5 === 0) store(); } }, 1000);
+    if (d.err.length >= tries(d)) chance();
   }
 
   function paint() {
@@ -92,39 +115,41 @@
       g.classList.toggle('hors', d.out.indexOf(i) >= 0); g.classList.toggle('sel', sel === i); g.classList.toggle('ment', m === 'm' && sel !== i);
       li.classList.toggle('sel', sel === i);
       var c = li.querySelector('.choix');
-      c.innerHTML = sure ? '<span class="sur ' + m + '">' + (m === 'v' ? 'Dit vrai, c’est vérifié' : 'Ment, c’est vérifié') + '</span>'
-        : '<button data-m="v" aria-pressed="' + (m === 'v') + '">Dit vrai</button><button data-m="m" aria-pressed="' + (m === 'm') + '">Ment</button>';
+      c.innerHTML = sure ? '<span class="sur ' + m + '">' + U(m === 'v' ? 'sureY' : 'sureN') + '</span>'
+        : '<button data-m="v" aria-pressed="' + (m === 'v') + '">' + U('yes') + '</button><button data-m="m" aria-pressed="' + (m === 'm') + '">' + U('no') + '</button>';
       c.querySelectorAll('button').forEach(function (b) { b.onclick = function () { var x = b.dataset.m; if (d.marks[i] === x) delete d.marks[i]; else d.marks[i] = x; sound('note'); store(); paint(); }; });
     });
-    $('nb').textContent = 'Menteurs : ' + k + '/' + cur.m;
-    $('b-ind').textContent = d.hints.length < HINTS ? 'Indice (' + (HINTS - d.hints.length) + ')' : 'Plus d’indice';
-    $('b-ind').disabled = d.hints.length >= HINTS;
-    $('b-acc').textContent = d.err.length ? 'Accuser (dernier essai)' : 'Accuser';
+    $('nb').textContent = U('liars', { k: k, n: cur.m });
+    var h = d.hints.length, more = h < hints() && h < cur.sus.length - 1;
+    $('b-ind').textContent = !more ? U('noHint') : h < HINTS || Portal.noAds ? U('hint', { n: (Portal.noAds ? hints() : HINTS) - h }) : U('hintAd');
+    $('b-ind').disabled = !more;
+    $('b-acc').textContent = U(d.err.length === tries(d) - 1 ? 'accuseLast' : 'accuse');
   }
 
   /* ---- panneaux ---- */
-  var back;
-  function panel(html) { if ($('voile').hidden) back = document.activeElement; $('panneau').innerHTML = html; $('voile').hidden = false; $('panneau').scrollTop = 0; $('panneau').focus({ preventScroll: true }); }
-  function close() { $('voile').hidden = true; if (back && back.isConnected) back.focus({ preventScroll: true }); if (sel >= 0) { sel = -1; if (!$('jeu').hidden) paint(); } }
+  var back, onClose;
+  /* `then` : à faire quand le panneau se ferme, quelle que soit la façon. */
+  function panel(html, then) { onClose = then || null; if ($('voile').hidden) back = document.activeElement; $('panneau').innerHTML = html; $('voile').hidden = false; $('panneau').scrollTop = 0; $('panneau').focus({ preventScroll: true }); }
+  function close() { $('voile').hidden = true; if (back && back.isConnected) back.focus({ preventScroll: true }); if (sel >= 0) { sel = -1; if (!$('jeu').hidden) paint(); } var f = onClose; onClose = null; if (f) f(); }
   $('voile').onclick = function (e) { if (e.target === $('voile')) close(); };
   addEventListener('keydown', function (e) {
     if ($('voile').hidden) return;
     if (e.key === 'Escape') close();
-    if (e.key === 'Tab') { var f = $('panneau').querySelectorAll('button:not(:disabled)'), a = document.activeElement; if (!f.length) return; if (e.shiftKey ? a === f[0] || a === $('panneau') : a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    if (e.key === 'Tab') { var f = $('panneau').querySelectorAll('button:not(:disabled), select, a'), a = document.activeElement; if (!f.length) return; if (e.shiftKey ? a === f[0] || a === $('panneau') : a === f[f.length - 1]) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
   });
 
   function signs(p) {
-    var a = [p.hat ? L.TRAITS[p.hat][0].replace('porte ', '') : 'tête nue', p.light ? L.TRAITS['v' + p.coat][2] : 'manteau ' + p.coat];
-    if (p.glasses) a.push('lunettes'); if (p.scarf) a.push(p.scarf === 2 ? 'nœud papillon' : 'écharpe'); if (p.moustache) a.push('moustache'); if (p.item) a.push('une ' + p.item);
-    return a.join(', ').replace('une livre', 'un livre');
+    var a = [p.hat ? T.traits[p.hat][2] : U('bare'), T.traits[(p.light ? 'v' : '') + p.coat][2]];
+    if (p.glasses) a.push(T.traits.lunettes[2]); if (p.scarf) a.push(T.traits[p.scarf === 2 ? 'noeud' : 'echarpe'][2]); if (p.moustache) a.push(T.traits.moustache[2]); if (p.item) a.push(T.traits[p.item][2]);
+    return a.join(', ');
   }
   function card(i) {
     var p = cur.sus[i], d = day(cur.n), off = d.out.indexOf(i) >= 0, no = d.err.indexOf(i) >= 0;
     sel = i; paint(); sound('clic');
     var t = signs(p);
-    panel('<div class="fiche">' + A.portrait(p, i) + '<div><h2>' + p.name + '</h2><p>' + p.job[0].toUpperCase() + p.job.slice(1) + '</p><p>' + t[0].toUpperCase() + t.slice(1) + '. Au ' + (L.rowOf(i, cur.sus.length) ? 'premier rang' : 'rang du fond') + '.</p></div></div>' +
-      '<p style="font-size:20px">«\u00a0' + L.say(cur.st[i], i, cur.sus) + '\u00a0»</p>' +
-      '<div class="actions">' + (no ? '<p>Vous l’avez déjà accusé' + (p.f ? 'e' : '') + ' à tort.</p>' : '<button class="gris" id="p-out">' + (off ? 'Remettre parmi les suspects' : 'Écarter des suspects') + '</button><button class="rouge" id="p-acc">Accuser ' + p.name + '</button>') + '</div><button class="gris" id="p-x">Fermer</button>');
+    panel('<div class="fiche">' + A.portrait(p, i) + '<div><h2>' + p.name + '</h2><p>' + cap(T.jobs[p.id]) + '</p><p>' + cap(t) + '. ' + U(L.rowOf(i, cur.sus.length) ? 'row1' : 'row0') + '</p></div></div>' +
+      '<p style="font-size:20px">' + T.quote(says(i)) + '</p>' +
+      '<div class="actions">' + (no ? '<p>' + U('wrong', { A: p }) + '</p>' : '<button class="gris" id="p-out">' + U(off ? 'back' : 'out') + '</button><button class="rouge" id="p-acc">' + U('accuseX', { A: p }) + '</button>') + '</div><button class="gris" id="p-x">' + U('close') + '</button>');
     if (!no) {
       $('p-out').onclick = function () { if (off) d.out.splice(d.out.indexOf(i), 1); else d.out.push(i); store(); sound('note'); close(); };
       $('p-acc').onclick = function () { accuse(i); };
@@ -134,11 +159,11 @@
 
   function accuse(i) {
     var d = day(cur.n);
-    panel('<h2>Qui a fait le coup ?</h2><p>' + (d.err.length ? 'C’est votre dernier essai.' : 'Vous avez droit à une seule erreur.') + '</p><div class="suspects">' + cur.sus.map(function (p, j) {
+    panel('<h2>' + U('who') + '</h2><p>' + U(d.err.length ? 'last' : 'one') + '</p><div class="suspects">' + cur.sus.map(function (p, j) {
       return '<button data-i="' + j + '" class="' + (d.out.indexOf(j) >= 0 ? 'hors' : '') + '" aria-pressed="' + (i === j) + '"' + (d.err.indexOf(j) >= 0 ? ' disabled' : '') + '>' + A.portrait(p, j) + p.name + '</button>';
-    }).join('') + '</div><div class="actions"><button class="gris" id="p-x">Réfléchir encore</button><button class="rouge" id="p-ok"' + (i < 0 ? ' disabled' : '') + '>' + (i < 0 ? 'Choisissez un suspect' : 'Accuser ' + cur.sus[i].name) + '</button></div>');
+    }).join('') + '</div><div class="actions"><button class="gris" id="p-x">' + U('think') + '</button><button class="rouge" id="p-ok"' + (i < 0 ? ' disabled' : '') + '>' + (i < 0 ? U('pick') : U('accuseX', { A: cur.sus[i] })) + '</button></div>');
     $('panneau').querySelectorAll('.suspects button').forEach(function (b) {
-      b.onclick = function () { i = +b.dataset.i; sound('clic'); $('panneau').querySelectorAll('.suspects button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); $('p-ok').disabled = false; $('p-ok').textContent = 'Accuser ' + cur.sus[i].name; };
+      b.onclick = function () { i = +b.dataset.i; sound('clic'); $('panneau').querySelectorAll('.suspects button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); $('p-ok').disabled = false; $('p-ok').textContent = U('accuseX', { A: cur.sus[i] }); };
     });
     $('p-x').onclick = close;
     $('p-ok').onclick = function () { verdict(i); };
@@ -146,36 +171,63 @@
 
   function verdict(i) {
     var d = day(cur.n), p = cur.sus[i]; close();
-    if (i === cur.sol.c) d.done = 1; else { d.err.push(i); if (d.out.indexOf(i) < 0) d.out.push(i); if (d.err.length >= TRIES) d.done = 2; }
+    if (i === cur.sol.c) d.done = 1; else { d.err.push(i); if (d.out.indexOf(i) < 0) d.out.push(i); if (d.err.length >= tries(d) && !(app && !d.extra)) d.done = 2; }
     if (d.live && cur.n !== today()) d.live = 0;
     store(); sound(d.done === 1 ? 'oui' : 'non');
-    if (d.done) { Portal.gameplayStop(); if (d.done === 1) Portal.happytime(); return end(true); }
+    if (d.done) return finish();
     paint();
-    var w = L.why(cur.sus, cur.st, cur.m, i);
-    panel('<h2 class="rate">Ce n’est pas ' + p.name + '</h2><p>Si ' + p.name + ' avait fait le coup, ' + w + '</p><p>Il vous reste un essai.</p><button class="rouge" id="p-x">Reprendre l’enquête</button>');
+    if (d.err.length >= tries(d)) return chance();
+    panel('<h2 class="rate">' + U('notX', { A: p }) + '</h2><p>' + U('ifX', { A: p }) + T.why(L.why(cur.sus, cur.st, i), cur.m, p) + '</p><p>' + U('left') + '</p><button class="rouge" id="p-x">' + U('goOn') + '</button>');
     $('p-x').onclick = close;
   }
+  /* App : les deux essais sont passés, un de plus contre une vidéo. */
+  function chance() {
+    var d = day(cur.n), lose = function () { d.done = 2; store(); finish(); };
+    panel('<h2 class="rate">' + U('again') + '</h2><p>' + U(Portal.noAds ? 'againFree' : 'againT') + '</p><button class="rouge" id="p-ok">' + U('againB') + '</button><button class="gris" id="p-x">' + U('giveUp') + '</button>', lose);
+    $('p-x').onclick = close;
+    $('p-ok').onclick = function () {
+      reward().then(function (ok) { if (ok) { d.extra = 1; store(); onClose = null; close(); paint(); } else failed(this); }.bind(this));
+    };
+  }
+  function failed(b) { b.disabled = true; b.textContent = U('noVideo'); setTimeout(function () { if (b.isConnected) { b.disabled = false; b.textContent = U('againB'); } }, 3000); }
+  function reward() { return Portal.noAds ? Promise.resolve(true) : Portal.requestAd('rewarded'); }
+
+  /* Fin d'une enquête. App : une publicité entre le verdict et la solution, jamais à la toute première. */
+  var lastAd = 0;
+  function finish() {
+    var d = day(cur.n), c = cur.sol.c, first = Object.keys(save.days).filter(done).length < 2;
+    Portal.gameplayStop(); if (d.done === 1) Portal.happytime(); clearInterval(tick); remind();
+    if (!app || Portal.noAds || first || Date.now() - lastAd < 12e4) return end(true);
+    var shown = false, go = function () { if (shown) return; shown = true; lastAd = Date.now(); Portal.requestAd('midgame').then(function () { end(true); }); };
+    panel('<div class="fiche">' + A.portrait(cur.sus[c], c) + '<div><span class="cachet' + (d.done === 1 ? ' ok' : '') + '">' + rank(d) + '</span></div></div><button class="rouge" id="p-x">' + U('sol') + '</button>', go);
+    $('p-x').onclick = close;
+  }
+  function rank(d) { return U(d.done !== 1 ? 'lose' : !d.err.length && !d.hints.length ? 'win0' : 'win'); }
 
   function hint() {
+    var d = day(cur.n), b = $('b-ind');
+    if (d.hints.length < HINTS || Portal.noAds) return giveHint();
+    b.disabled = true;
+    reward().then(function (ok) { if (ok) return giveHint(); b.textContent = U('noVideo'); setTimeout(function () { if (b.isConnected) paint(); }, 3000); });
+  }
+  function giveHint() {
     var d = day(cur.n), free = cur.sus.map(function (_, i) { return i; }).filter(function (i) { return d.hints.indexOf(i) < 0; });
     // d'abord un témoin mal jugé, puis un témoin pas encore jugé ; jamais le coupable si on peut l'éviter
-    var rank = function (i) { var m = d.marks[i], t = cur.sol.truth[i] ? 'v' : 'm'; return (i === cur.sol.c ? 10 : 0) + (m && m !== t ? 0 : !m ? 1 : 2) + (cur.sol.truth[i] ? .5 : 0); };
-    free.sort(function (a, b) { return rank(a) - rank(b); });
+    var order = function (i) { var m = d.marks[i], t = cur.sol.truth[i] ? 'v' : 'm'; return (i === cur.sol.c ? 10 : 0) + (m && m !== t ? 0 : !m ? 1 : 2) + (cur.sol.truth[i] ? .5 : 0); };
+    free.sort(function (a, b) { return order(a) - order(b); });
     var i = free[0]; d.hints.push(i); delete d.marks[i]; store(); sound('indice'); paint();
-    panel('<div class="fiche">' + A.portrait(cur.sus[i], i) + '<div><h2>' + cur.sus[i].name + (cur.sol.truth[i] ? ' dit vrai' : ' ment') + '</h2></div></div><p>«\u00a0' + L.say(cur.st[i], i, cur.sus) + '\u00a0»</p><p>C’est vérifié, vous pouvez vous appuyer dessus. L’indice sera visible dans votre score.</p><button class="bleu" id="p-x">Compris</button>');
+    panel('<div class="fiche">' + A.portrait(cur.sus[i], i) + '<div><h2>' + U(cur.sol.truth[i] ? 'hintY' : 'hintN', { A: cur.sus[i] }) + '</h2></div></div><p>' + T.quote(says(i)) + '</p><p>' + U('hintT') + '</p><button class="bleu" id="p-x">' + U('ok') + '</button>');
     $('p-x').onclick = close;
   }
 
   /* ---- résultat ---- */
-  function clock(t) { return Math.floor(t / 60) + '\u00a0min\u00a0' + String(t % 60).padStart(2, '0'); }
   function shareText() {
-    var d = day(cur.n), s = 'L’Énigme du Jour n° ' + (cur.n + 1) + '\n' + cur.title + '\n';
+    var d = day(cur.n), s = U('shN', { t: U('title'), n: cur.n + 1 }) + '\n' + cur.title + '\n';
     s += d.err.map(function () { return '🟥'; }).join('') + (d.done === 1 ? '🟩' : '') + d.hints.map(function () { return '💡'; }).join('');
-    s += '\n' + (d.done === 1 ? 'Coupable démasqué en ' + clock(d.t) : 'Le coupable court encore');
-    var k = streak(); if (d.live && k > 1) s += '\nSérie : ' + k + ' jours';
-    return s + (SHARE_URL ? '\n' + SHARE_URL : '');
+    s += '\n' + (d.done === 1 ? U('shWin', { m: Math.floor(d.t / 60), s: String(d.t % 60).padStart(2, '0') }) : U('shLose'));
+    var k = streak(); if (d.live && k > 1) s += '\n' + U('shStreak', { n: k });
+    return s + (SITE ? '\n' + SITE + T.lang + '/' : '');
   }
-  function fill(t, p) { return t.replace(/\{N\}/g, p.name).replace(/qu’\{il\}/g, p.f ? 'qu’elle' : 'qu’il').replace(/\{il\}/g, p.f ? 'elle' : 'il').replace(/\{Il\}/g, p.f ? 'Elle' : 'Il').replace(/\{e\}/g, p.f ? 'e' : '').replace(/\{le\}/g, p.f ? 'le' : ''); }
 
   function end(fresh) {
     show('fin');
@@ -183,69 +235,122 @@
     var all = Object.keys(save.days).map(function (k) { return save.days[k]; }).filter(function (x) { return x.done; });
     var won = all.filter(function (x) { return x.done === 1; }), pure = won.filter(function (x) { return !x.err.length && !x.hints.length; });
     var ex = cur.sus.map(function (q, i) { return i; }).filter(function (i) { return i !== c && !cur.sol.truth[i]; });
-    var rank = !win ? 'Affaire non résolue' : !d.err.length && !d.hints.length ? 'Sans faute' : 'Affaire résolue';
-    $('fin').innerHTML = '<div class="haut"><div style="display:grid;gap:10px"><span class="cachet' + (win ? ' ok' : '') + '">' + rank + '</span><h2>' + (win ? 'C’était bien ' : 'C’était ') + p.name + '</h2><p style="font-size:19px">' + fill(cur.fin, p) + '</p>' +
-      ex.map(function (i, k) { return '<p>' + fill(S.EXCUSES[(cur.n * 3 + k) % S.EXCUSES.length], cur.sus[i]) + '</p>'; }).join('') + '</div><div class="cadre vedette">' + A.star(p, c, cur.bg, cur.season) + '</div></div>' +
-      '<div class="bas"><div style="display:grid;gap:14px"><div class="bloc"><h3>Votre score</h3><p class="score" id="score">' + shareText() + '</p><button class="rouge" id="b-part">Partager mon score</button></div>' +
-      '<div class="bloc"><h3>Prochaine enquête</h3><p class="gros" id="rebours"></p><p>Une nouvelle affaire arrive chaque jour à minuit. Elles sont courtes le lundi et corsées le dimanche.</p><button class="bleu" id="b-prev"' + (today() < 1 ? ' hidden' : '') + '>' + (cur.n !== today() && !(save.days[today()] || {}).done ? 'Jouer l’enquête du jour' : 'Rattraper une autre enquête') + '</button></div>' +
-      '<div class="bloc"><h3>Votre carnet</h3><div class="stats"><p><b>' + all.length + '</b><span>enquêtes</span></p><p><b>' + won.length + '</b><span>résolues</span></p><p><b>' + pure.length + '</b><span>sans faute</span></p><p><b>' + streak() + '</b><span>jours de suite</span></p></div></div></div>' +
-      '<div class="bloc"><h3>La solution</h3><p>' + rule(cur) + ' Une seule hypothèse tient debout.</p>' + cur.sus.map(function (q, i) {
-        return '<div class="preuve">' + A.portrait(q, i) + '<p><b class="' + (cur.sol.truth[i] ? 'v' : 'm') + '">' + q.name + (cur.sol.truth[i] ? ' disait vrai' : ' mentait') + '.</b> «\u00a0' + L.say(cur.st[i], i, cur.sus) + '\u00a0»<br>' + (i === c ? 'Avec ' + q.name + ' comme coupable, le compte est bon.' : 'Si c’était ' + q.name + ', ' + L.why(cur.sus, cur.st, cur.m, i)) + '</p></div>';
+    var next = cur.n !== today() && !done(today());
+    $('fin').innerHTML = '<div class="haut"><div style="display:grid;gap:10px"><span class="cachet' + (win ? ' ok' : '') + '">' + rank(d) + '</span><h2>' + U(win ? 'was' : 'wasL', { A: p }) + '</h2><p style="font-size:19px">' + T.story(cur.fin, p) + '</p>' +
+      ex.map(function (i, k) { return '<p>' + T.story(TEXT.x[(cur.n * 3 + k) % TEXT.x.length], cur.sus[i]) + '</p>'; }).join('') + '</div><div class="cadre vedette">' + A.star(p, c, cur.bg, cur.season) + '</div></div>' +
+      '<div class="bas"><div style="display:grid;gap:14px"><div class="bloc"><h3>' + U('score') + '</h3><p class="score" id="score">' + shareText() + '</p><button class="rouge" id="b-part">' + U('share') + '</button></div>' +
+      '<div class="bloc"><h3>' + U('next') + '</h3><p class="gros" id="rebours"></p><p>' + U('nextT') + '</p><button class="bleu" id="b-prev"' + (today() < 1 ? ' hidden' : '') + '>' + U(next ? 'playDaily' : 'other') + '</button></div>' +
+      '<div class="bloc"><h3>' + U('book') + '</h3><div class="stats"><p><b>' + all.length + '</b><span>' + U('s1') + '</span></p><p><b>' + won.length + '</b><span>' + U('s2') + '</span></p><p><b>' + pure.length + '</b><span>' + U('s3') + '</span></p><p><b>' + streak() + '</b><span>' + U('s4') + '</span></p></div></div></div>' +
+      '<div class="bloc"><h3>' + U('sol') + '</h3><p>' + rule(cur) + ' ' + U('solT') + '</p>' + cur.sus.map(function (q, i) {
+        return '<div class="preuve">' + A.portrait(q, i) + '<p><b class="' + (cur.sol.truth[i] ? 'v' : 'm') + '">' + U(cur.sol.truth[i] ? 'toldY' : 'toldN', { A: q }) + '</b> ' + T.quote(says(i)) + '<br>' + (i === c ? U('itIs', { A: q }) : U('itWere', { A: q }) + T.why(L.why(cur.sus, cur.st, i), cur.m, q)) + '</p></div>';
       }).join('') + '</div></div>';
     $('b-part').onclick = share;
-    $('b-prev').onclick = function () { if (cur.n !== today() && !(save.days[today()] || {}).done) open(today()); else days(); };
+    $('b-prev').onclick = function () { if (next) open(today()); else days(); };
     var cd = function () { var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.round((m - n) / 1000)), z = function (x) { return String(x).padStart(2, '0'); }; $('rebours').textContent = z(Math.floor(s / 3600)) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60); };
     cd(); tick = setInterval(cd, 1000);
     if (fresh) $('fin').querySelector('h2').scrollIntoView({ block: 'nearest' });
+    if (fresh) after(won.length);
   }
   function share() {
     var t = shareText(), b = $('b-part');
-    var said = function (x) { b.textContent = x; setTimeout(function () { b.textContent = 'Partager mon score'; }, 2500); };
+    var said = function (x) { b.textContent = x; setTimeout(function () { b.textContent = U('share'); }, 2500); };
     var copy = function () {
-      var ko = function () { var r = document.createRange(); r.selectNodeContents($('score')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); said('Score sélectionné, à copier'); };
-      try { navigator.clipboard.writeText(t).then(function () { said('Score copié'); }, ko); } catch (e) { ko(); }
+      var ko = function () { var r = document.createRange(); r.selectNodeContents($('score')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); said(U('select')); };
+      try { navigator.clipboard.writeText(t).then(function () { said(U('copied')); }, ko); } catch (e) { ko(); }
     };
-    if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: t }).catch(function (e) { if (e.name !== 'AbortError') copy(); });
+    if (app) Portal.share(t, U('share'));
+    else if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: t }).catch(function (e) { if (e.name !== 'AbortError') copy(); });
     else copy();
   }
 
   function days() {
-    var h = '<h2>Toutes les enquêtes</h2><p>Seule l’enquête du jour compte pour votre série.</p><div class="jours">';
+    var h = '<h2>' + U('all') + '</h2><p>' + U('allT') + '</p><div class="jours">';
     for (var n = today(); n >= Math.max(0, today() - 90); n--) {
-      var d = save.days[n], s = !d ? 'À résoudre' : d.done === 1 ? '<span class="g">Résolue</span>' : d.done ? '<span class="p">Ratée</span>' : 'En cours';
-      h += '<button data-n="' + n + '"><b>' + (n + 1) + '</b><span>' + S.CASES[n % Z.length][0] + '<small>' + (n === today() ? 'Aujourd’hui' : longDate(n)) + ', ' + Z[n % Z.length].p.length + ' suspects</small></span><em>' + s + '</em></button>';
+      var d = save.days[n], s = !d ? U('todo') : d.done === 1 ? '<span class="g">' + U('done') + '</span>' : d.done ? '<span class="p">' + U('failed') + '</span>' : U('going');
+      h += '<button data-n="' + n + '"><b>' + (n + 1) + '</b><span>' + TEXT.c[n % Z.length][0] + '<small>' + (n === today() ? U('today') : longDate(n)) + ', ' + U('susp', { n: Z[n % Z.length].p.length }) + '</small></span><em>' + s + '</em></button>';
     }
-    panel(h + '</div><button class="gris" id="p-x">Fermer</button>');
+    panel(h + '</div><button class="gris" id="p-x">' + U('close') + '</button>');
     $('panneau').querySelectorAll('.jours button').forEach(function (b) { b.onclick = function () { close(); sound('clic'); open(+b.dataset.n); }; });
     $('p-x').onclick = close;
   }
   function help() {
     save.vu = 1; store();
-    panel('<h2>Comment mener l’enquête</h2>' + [
-      'Chaque habitant de la photo fait une déclaration. On vous dit combien de personnes mentent.',
-      '<strong>Le coupable ment toujours.</strong> Les autres menteurs sont innocents, ils ont juste quelque chose à cacher.',
-      'Regardez bien la photo : chapeaux, lunettes, écharpes, manteaux, objets et places comptent.',
-      'Notez qui dit vrai et qui ment. Touchez une personne pour l’écarter des suspects.',
-      'Accusez quand vous êtes sûr de vous. Vous avez droit à une seule erreur.'
-    ].map(function (t, i) { return '<div class="pas"><b>' + (i + 1) + '</b><p>' + t + '</p></div>'; }).join('') + '<p>Pour vous lancer : imaginez que l’un des suspects est coupable, puis comptez les mensonges. Si le compte n’y est pas, ce n’est pas lui.</p><button class="rouge" id="p-x">C’est parti</button>');
+    panel('<h2>' + U('how') + '</h2>' + ['h1', 'h2', 'h3', 'h4', 'h5'].map(function (k, i) { return '<div class="pas"><b>' + (i + 1) + '</b><p>' + U(k) + '</p></div>'; }).join('') + '<p>' + U('h6') + '</p><button class="rouge" id="p-x">' + U('start') + '</button>');
     $('p-x').onclick = close;
   }
 
-  $('b-aide').onclick = help; $('b-jours').onclick = days;
-  $('b-son').onclick = function () { save.muet = save.muet ? 0 : 1; store(); drawSound(); sound('clic'); };
+  /* ---- réglages ---- */
+  function hour(h) { return new Date(2026, 0, 1, h).toLocaleTimeString(T.locale, { hour: 'numeric', minute: '2-digit' }); }
+  function settings(msg) {
+    var h = '<h2>' + U('reglages') + '</h2><label class="regl"><b>' + U('lang') + '</b><select id="r-lang">' + I.LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === T.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' +
+      '<button class="gris" id="r-son">' + U(save.muet ? 'son1' : 'son0') + '</button>';
+    if (app) {
+      h += '<div class="regl"><label for="r-rap"><b>' + U('remind') + '</b></label><select id="r-rap"><option value="-1">' + U('remindOff') + '</option>';
+      for (var i = 6; i <= 22; i++) h += '<option value="' + i + '"' + (save.rappel === i ? ' selected' : '') + '>' + hour(i) + '</option>';
+      h += '</select><p>' + (msg === 'rappel' ? '<strong class="p">' + U('remindNo') + '</strong>' : U('remindT')) + '</p></div>' +
+        '<div class="regl"><b>' + U('ads') + '</b>' + (Portal.noAds ? '<p>' + U('owned') + '</p>' : '<p>' + (msg && msg !== 'rappel' ? '<strong>' + U(msg) + '</strong>' : U('adsT')) + '</p>' + (Portal.price ? '<button class="bleu" id="r-achat">' + U('buy', { p: Portal.price }) + '</button>' : '<p>' + U('noPrice') + '</p>')) + '</div>' +
+        '<p class="liens">' + (Portal.hasConsent() ? '<button id="r-cons">' + U('consent') + '</button>' : '') + '<a href="' + PRIVACY + (T.lang === 'en' ? '' : T.lang + '/') + '">' + U('privacy') + '</a></p>';
+    }
+    panel(h + '<button class="rouge" id="p-x">' + U('close') + '</button>'); $('panneau').dataset.p = 'reglages';
+    $('p-x').onclick = close;
+    $('r-lang').onchange = function () { var l = this.value; setLang(l).then(function () { save.lang = l; store(); remind(); if (window.ENIGME_LANG) { window.ENIGME_LANG = l; history.replaceState(null, '', new URL(SITE).pathname + l + '/'); } clearInterval(tick); open(cur.n); settings(); }); };
+    $('r-son').onclick = function () { save.muet = save.muet ? 0 : 1; store(); this.textContent = U(save.muet ? 'son1' : 'son0'); sound('clic'); };
+    if (!app) return;
+    $('r-rap').onchange = function () { setReminder(+this.value).then(function (ok) { settings(ok ? '' : 'rappel'); }); };
+    if ($('r-achat')) $('r-achat').onclick = function () { Portal.buy(); };
+    if ($('r-cons')) $('r-cons').onclick = function () { Portal.consent(); };
+  }
+  function inSettings() { return !$('voile').hidden && $('r-lang'); }
+
+  /* ---- rappel quotidien (app) ---- */
+  /* Le téléphone reçoit les titres des 30 prochains jours. Rien pour un jour déjà résolu, ni après 30 jours sans ouvrir le jeu. */
+  function remind() {
+    if (!app) return;
+    var o = { hour: save.rappel >= 0 ? save.rappel : -1, title: U('note'), days: {} };
+    for (var n = today(), i = 0; i < 30; i++, n++) if (!done(n)) { var d = dateOf(n), z = function (x) { return String(x).padStart(2, '0'); }; o.days[d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate())] = TEXT.c[(n % Z.length + Z.length) % Z.length][0]; }
+    Portal.remind(o);
+  }
+  function setReminder(h) {
+    if (h < 0) { save.rappel = -1; store(); remind(); return Promise.resolve(true); }
+    return Portal.askNotify().then(function (ok) { save.rappel = ok ? h : -1; store(); remind(); return ok; });
+  }
+  /* Après une enquête (app) : proposer le rappel une fois, puis parfois la fenêtre d'avis de Google. */
+  function after(won) {
+    if (!app) return;
+    if (save.rappel === undefined) {
+      panel('<h2>' + U('remindAsk') + '</h2><p>' + U('remindT') + '</p><button class="rouge" id="p-ok">' + U('remindYes', { h: hour(9) }) + '</button><button class="gris" id="p-x">' + U('later') + '</button>', function () { if (save.rappel === undefined) { save.rappel = -1; store(); } });
+      $('p-x').onclick = close;
+      $('p-ok').onclick = function () { save.rappel = 9; close(); setReminder(9).then(function (ok) { if (!ok) settings('rappel'); }); };
+    } else if (day(cur.n).done === 1 && won >= 4 && won - (save.avis || -20) >= 20) { save.avis = won; store(); Portal.review(); }
+  }
+
+  $('b-aide').onclick = help; $('b-jours').onclick = days; $('b-regl').onclick = function () { settings(); };
   var shown = today();
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { store(); return; }
+  function wake() {
     // le jour a changé : on ne coupe pas une enquête en cours
-    if (today() !== shown && $('jeu').hidden) { shown = today(); close(); open(shown); }
-  });
+    if (cur && today() !== shown && $('jeu').hidden) { shown = today(); onClose = null; close(); open(shown); }
+    remind();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (T) wake(); });
+  Portal.onResume = function () { if (T) wake(); };
+  Portal.onShop = function () { if (inSettings()) settings(); if (cur && !$('jeu').hidden) paint(); };
+  Portal.onBought = function (r) { var m = { pending: 'pending', error: 'buyErr' }[r]; if (m && inSettings()) settings(m); };
+  /* Touche retour d'Android : vrai si le jeu s'en est servi. */
+  Portal.back = function () {
+    if (!$('voile').hidden) { close(); return true; }
+    if (!$('jeu').hidden) { store(); open(cur.n); return true; }
+    if (cur && cur.n !== today()) { open(today()); return true; }
+    return false;
+  };
   Portal.init().then(function () {
+    app = Portal.name === 'android';
+    if (app) SITE = 'https://oytaub.com/enigme/';
     try { var s = JSON.parse(Portal.getItem(KEY)); if (s && s.days) save = s; } catch (e) { /* carnet neuf */ }
     if (save.v !== 2) { // la première version commençait six jours plus tôt
       var o = save.days; save.days = {}; save.v = 2;
       Object.keys(o).forEach(function (k) { if (k >= 6) save.days[k - 6] = o[k]; });
     }
-    drawSound(); open(Math.max(0, today()));
-  });
-  window.__enigme = { open: open, today: today, load: load, get cur() { return cur; }, get save() { return save; } };
+    return setLang(window.ENIGME_LANG || save.lang || guess()).catch(function () { return setLang('fr'); });
+  }).then(function () { open(Math.max(0, today())); remind(); if (app) Portal.askShop(); });
+  window.__enigme = { open: open, today: today, load: load, setLang: setLang, get T() { return T; }, get cur() { return cur; }, get save() { return save; } };
 })();

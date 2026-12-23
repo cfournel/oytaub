@@ -1,93 +1,53 @@
-/* Portal adapter: wraps the CrazyGames HTML5 SDK v3 and falls back to a
-   no-op implementation (itch.io, local file, SDK blocked...).
-   The game only talks to `Portal`, so adding Poki / GameDistribution later
-   means writing another adapter with the same methods. */
+/* Adaptateur de plateforme. Le jeu ne parle qu'à `Portal` : application Android (ponts NativeAds et NativeGame,
+   voir android/.../MainActivity.java) ou navigateur (aucune publicité). */
 (function () {
   'use strict';
-
-  function safe(fn, fallback) {
-    try { return fn(); } catch (e) { return fallback; }
-  }
-
-  function timeout(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms, 'timeout'); });
-  }
+  function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+  function native(fn, fallback) { var n = window.NativeGame; return n ? safe(function () { return fn(n); }, fallback) : fallback; }
 
   var Portal = {
     name: 'none',
-    sdk: null,
-    adsAvailable: false,
+    noAds: false, price: null,          // achat « retirer les publicités »
+    nativeAd: function () {},           // appelés par l'app
+    onShop: function () {}, onBought: function () {}, onResume: function () {}, reviewed: function () {}, notified: function () {},
+    back: function () { return false; },
+    shop: function (owned, price) { this.noAds = !!owned; this.price = price || this.price; this.onShop(); },
+    bought: function (result) { this.onBought(result); },
 
-    init: function () {
+    askShop: function () { native(function (n) { n.askShop(); }); },
+    buy: function () { native(function (n) { n.buy(); }); },
+    share: function (text, title) { native(function (n) { n.share(text, title); }); },
+    /* Fenêtre d'avis de Google : elle ne dit jamais ce que la personne a fait. */
+    review: function () { native(function (n) { n.review(); }); },
+    /* Formulaire de choix publicitaires (Europe) : existe-t-il, et le rouvrir. */
+    hasConsent: function () { return native(function (n) { return n.hasConsent(); }, false); },
+    consent: function () { native(function (n) { n.consent(); }); },
+    /* Rappel quotidien : o = {hour: 0-23 ou -1, title, days: {'2026-12-24': 'titre de l'affaire'}} */
+    remind: function (o) { native(function (n) { n.remind(JSON.stringify(o)); }); },
+    /* Vrai si les notifications sont permises (Android 13 et plus : demande l'autorisation). */
+    askNotify: function () {
       var self = this;
-      var CG = window.CrazyGames && window.CrazyGames.SDK;
-      if (!CG) return Promise.resolve();
-      var p = Promise.resolve()
-        .then(function () { return CG.init(); })
-        .then(function () {
-          if (CG.environment === 'crazygames' || CG.environment === 'local') {
-            self.name = 'crazygames';
-            self.sdk = CG;
-            self.adsAvailable = CG.environment === 'crazygames';
-          }
-        })
-        .catch(function () { /* stay in 'none' mode */ });
-      return Promise.race([p, timeout(4000)]);
-    },
-
-    locale: function () {
-      var l = this.sdk && safe(function () { return Portal.sdk.user.systemInfo.locale; });
-      return (l || navigator.language || 'en').toLowerCase();
-    },
-
-    loadingStart: function () { var s = this.sdk; s && safe(function () { s.game.loadingStart(); }); },
-    loadingStop: function () { var s = this.sdk; s && safe(function () { s.game.loadingStop(); }); },
-    gameplayStart: function () { var s = this.sdk; s && safe(function () { s.game.gameplayStart(); }); },
-    gameplayStop: function () { var s = this.sdk; s && safe(function () { s.game.gameplayStop(); }); },
-    happytime: function () { var s = this.sdk; s && safe(function () { s.game.happytime(); }); },
-
-    /* type: 'midgame' | 'rewarded'. Resolves true if the ad played to the end.
-       onStart is called when the ad actually starts (mute audio there). */
-    requestAd: function (type, onStart) {
-      var s = this.sdk;
-      if (!s) return Promise.resolve(false);
       return new Promise(function (resolve) {
-        var done = false;
-        function finish(v) { if (!done) { done = true; resolve(v); } }
-        var ok = safe(function () {
-          s.ad.requestAd(type, {
-            adStarted: function () { onStart && onStart(); },
-            adFinished: function () { finish(true); },
-            adError: function () { finish(false); }
-          });
-          return true;
-        }, false);
-        if (!ok) finish(false);
+        self.notified = function (ok) { resolve(!!ok); };
+        if (native(function (n) { n.askNotify(); return true; }, false) !== true) resolve(false);
       });
     },
 
-    /* Calls cb(muteAudio) now and whenever the portal's audio setting changes. */
-    onAudioSetting: function (cb) {
-      var s = this.sdk;
-      if (!s) return;
-      safe(function () { cb(!!(s.game.settings && s.game.settings.muteAudio)); });
-      safe(function () { s.game.addSettingsChangeListener(function (st) { cb(!!(st && st.muteAudio)); }); });
-    },
+    init: function () { if (window.NativeAds) this.name = 'android'; return Promise.resolve(); },
+    locale: function () { return (navigator.language || 'en').toLowerCase(); },
+    gameplayStart: function () {}, gameplayStop: function () {}, happytime: function () {},
 
-    getItem: function (key) {
-      var s = this.sdk;
-      var v = s && safe(function () { return s.data.getItem(key); }, null);
-      if (v === null || v === undefined) v = safe(function () { return localStorage.getItem(key); }, null);
-      return v;
+    /* type : 'midgame' (entre deux écrans) ou 'rewarded'. Vrai si la publicité est allée au bout. */
+    requestAd: function (type) {
+      var self = this;
+      if (!window.NativeAds) return Promise.resolve(false);
+      return new Promise(function (resolve) {
+        self.nativeAd = function (event) { if (event === 'started') return; self.nativeAd = function () {}; resolve(event === 'finished'); };
+        window.NativeAds.show(type);
+      });
     },
-
-    setItem: function (key, value) {
-      var s = this.sdk;
-      value = String(value);
-      s && safe(function () { s.data.setItem(key, value); });
-      safe(function () { localStorage.setItem(key, value); });
-    }
+    getItem: function (key) { return safe(function () { return localStorage.getItem(key); }, null); },
+    setItem: function (key, value) { safe(function () { localStorage.setItem(key, String(value)); }); }
   };
-
   window.Portal = Portal;
 })();

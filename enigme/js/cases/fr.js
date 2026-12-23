@@ -1,5 +1,5 @@
-/* Généré par tools/cases.py à partir de tools/affaires, dans l'ordre des jours. */
-(function (r) { r.Cases = [
+/* Généré par tools/cases.py. Affaires dans l'ordre des jours, puis excuses des innocents. */
+(function (r) { var x = {c: [
 ["Le marché sans marrons", "place", "Le stand de marrons chauds a été vidé en cinq minutes. Il ne reste qu’un cornet et beaucoup d’épluchures.", "{N} avait parié qu’{il} pouvait en manger cent. {Il} s’est arrêté{e} à quatre-vingt-douze et ne se sent pas très bien."],
 ["La bûche raccourcie", "boutique", "La bûche géante du réveillon mesurait deux mètres hier soir. Ce matin, elle en fait un et demi.", "{N} voulait seulement égaliser le bout. La coupe était de travers, alors {il} a recommencé. Neuf fois."],
 ["Un cadeau de trop", "salle", "Au pied du sapin, tous les cadeaux portent désormais la même étiquette : « Pour le chat ».", "{N} s’était chargé{e} des étiquettes en regardant un film. Le chat, lui, a passé un excellent Noël."],
@@ -365,4 +365,34 @@
 ["Le Père Noël en double", "salle", "Deux Pères Noël se sont croisés au goûter de l’école. L’un des deux est reparti avec toutes les papillotes.", "{N} avait enfilé le costume de secours pour l’essayer. Les papillotes, dit-{il}, étaient dans les poches en arrivant."],
 ["La boîte aux lettres givrée", "place", "La boîte aux lettres du Père Noël a été fermée au ruban adhésif, avec un mot : « Complet ».", "{N} avait promis de répondre à chaque lettre. À la trois centième, {il} a demandé grâce."],
 ["Un an d’énigmes", "salle", "Pour fêter un an d’enquêtes à Montcoquin, un gâteau attendait la fanfare. Il ne reste que la bougie.", "{N} avoue sans attendre l’interrogatoire. {Il} propose de recommencer l’année, gâteau compris."]
-]; if (typeof module !== "undefined") module.exports = r.Cases; })(typeof window !== "undefined" ? window : globalThis);
+], x: [
+"{N} a menti pour ne pas avouer qu’{il} dormait à ce moment-là.",
+"{N} a menti par habitude, et s’en excuse à peine.",
+"{N} n’avait rien vu du tout, mais voulait participer.",
+"{N} a menti pour cacher une surprise d’anniversaire.",
+"{N} a menti parce qu’{il} avait mal compris la question, trois fois.",
+"{N} a menti pour protéger sa recette de confiture.",
+"{N} répétait un rôle pour la troupe de théâtre.",
+"{N} a menti pour ne pas dire qu’{il} avait repris du dessert.",
+"{N} avait promis le secret à quelqu’un, et ne sait plus à qui.",
+"{N} a menti pour gagner un pari contre son cousin.",
+"{N} a menti pour ne pas dénoncer son chat.",
+"{N} a menti parce que la vraie réponse était trop longue.",
+"{N} avait la bouche pleine, et on a mal compris.",
+"{N} a menti pour ne pas dire qu’{il} avait perdu ses clés, encore.",
+"{N} a menti pour impressionner la personne d’à côté.",
+"{N} a répondu à la question d’hier.",
+"{N} a menti pour ne pas avouer qu’{il} chantait seul{e} dans la rue.",
+"{N} a menti pour que l’on parle un peu d’autre chose.",
+"{N} regardait un pigeon et a répondu au hasard.",
+"{N} a menti pour couvrir une partie de cartes clandestine.",
+"{N} a menti par politesse, ce qui n’a aidé personne.",
+"{N} a menti pour ne pas dire qu’{il} avait goûté à tout.",
+"{N} avait oublié ses souvenirs à la maison.",
+"{N} a menti pour finir l’interrogatoire avant le dîner.",
+"{N} a menti parce qu’{il} croyait que c’était un jeu.",
+"{N} a menti pour ne pas avouer un rendez-vous galant.",
+"{N} a menti pour garder le secret du meilleur coin à champignons.",
+"{N} voulait juste être sur la photo."
+]};
+(r.Cases = r.Cases || {}).fr = x; if (typeof module !== "undefined") module.exports = x; })(typeof window !== "undefined" ? window : globalThis);

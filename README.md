@@ -13,5 +13,5 @@ Static site served by GitHub Pages at https://oytaub.com: the Oytaub home page, 
   keep the five languages here (en, fr, es, de, pt) in sync with it.
 - `googled06b8089a39a28d4.html` proves ownership to Google Search Console: keep it.
 - `app-ads.txt` must stay at the root of the domain declared as the developer website on Google Play.
-- `enigme/` is L'Énigme du Jour (https://oytaub.com/enigme/), generated from the game's own source by its
+- `enigme/` is L'Énigme du Jour (https://oytaub.com/enigme/ and one page per language below it), generated from the game's own source (cfournel/enigme-du-jour) by its
   `tools/site.py`: do not edit it here by hand. Its address is in every shared score: never move it.

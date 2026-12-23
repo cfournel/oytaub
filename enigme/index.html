@@ -5,15 +5,15 @@
 <title>L’Énigme du Jour – une enquête à résoudre chaque jour</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f0b768">
-<meta name="description" content="Jeu d’enquête gratuit en français : chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score. Sans compte.">
-<link rel="canonical" href="https://oytaub.com/enigme/">
+<meta name="description" content="Jeu d’enquête gratuit : chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score. Sans compte.">
+<link rel="canonical" href="https://oytaub.com/enigme/fr/"><link rel="alternate" hreflang="fr" href="https://oytaub.com/enigme/fr/"><link rel="alternate" hreflang="en" href="https://oytaub.com/enigme/en/"><link rel="alternate" hreflang="es" href="https://oytaub.com/enigme/es/"><link rel="alternate" hreflang="de" href="https://oytaub.com/enigme/de/"><link rel="alternate" hreflang="pt" href="https://oytaub.com/enigme/pt/"><link rel="alternate" hreflang="x-default" href="https://oytaub.com/enigme/en/">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Oytaub"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="L’Énigme du Jour – une enquête à résoudre chaque jour"><meta property="og:description" content="Jeu d’enquête gratuit en français : chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score. Sans compte."><meta property="og:url" content="https://oytaub.com/enigme/">
-<meta property="og:image" content="https://oytaub.com/assets/og-enigme.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:title" content="L’Énigme du Jour – une enquête à résoudre chaque jour"><meta property="og:description" content="Jeu d’enquête gratuit : chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score. Sans compte."><meta property="og:url" content="https://oytaub.com/enigme/fr/">
+<meta property="og:image" content="https://oytaub.com/assets/og-enigme-fr.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "L’Énigme du Jour", "url": "https://oytaub.com/enigme/", "description": "Jeu d’enquête gratuit en français : chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score. Sans compte.", "inLanguage": "fr", "applicationCategory": "GameApplication", "operatingSystem": "Web browser", "isAccessibleForFree": true, "image": "https://oytaub.com/assets/og-enigme.jpg", "publisher": {"@type": "Organization", "@id": "https://oytaub.com/#oytaub", "name": "Oytaub", "url": "https://oytaub.com/"}}</script>
-<script>window.ENIGME_URL='https://oytaub.com/enigme/'</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "L’Énigme du Jour", "url": "https://oytaub.com/enigme/fr/", "description": "Jeu d’enquête gratuit : chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score. Sans compte.", "inLanguage": "fr", "applicationCategory": "GameApplication", "operatingSystem": "Web browser", "isAccessibleForFree": true, "image": "https://oytaub.com/assets/og-enigme-fr.jpg", "publisher": {"@type": "Organization", "@id": "https://oytaub.com/#oytaub", "name": "Oytaub", "url": "https://oytaub.com/"}}</script>
+<script>window.ENIGME_SITE='https://oytaub.com/enigme/';window.ENIGME_V='?v=ef5aa49f'</script>
 <style>
 @font-face{font-family:Plaque;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');font-weight:700}
 @font-face{font-family:Texte;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2');font-weight:500}
@@ -72,7 +72,7 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .temoin.sel{box-shadow:0 0 0 3px var(--bleu)}
 .pt{padding:0;width:58px;height:58px;border-radius:8px;overflow:hidden}.pt svg{display:block;width:100%}
 .temoin .nom{font-weight:700}.temoin .nom span{font-weight:500;color:var(--gris)}
-.temoin q{display:block;quotes:"«\a0" "\a0»";font-size:18px;line-height:1.35}
+.temoin q{display:block;quotes:var(--q);font-size:18px;line-height:1.35}
 .choix{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .choix button{background:#f1edf5;padding:8px;font-size:16px;color:#4a4057}
 .choix button[aria-pressed=true][data-m=v]{background:var(--vert);color:#fff}
@@ -88,9 +88,9 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cachet.ok{color:var(--vert)}
 .bloc{background:#fff;border-radius:10px;padding:18px;display:grid;gap:12px;align-content:start}
 .bloc h3{font:700 24px/1.1 Plaque,sans-serif}
-.score{white-space:pre-line;font-size:19px;line-height:1.5;background:#f1edf5;border-radius:8px;padding:14px;user-select:text}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
-.stats b{display:block;font:700 36px/1 Plaque,sans-serif}.stats span{font-size:14px;line-height:1.2;display:block;margin-top:4px}
+.score{overflow-wrap:anywhere;white-space:pre-line;font-size:19px;line-height:1.5;background:#f1edf5;border-radius:8px;padding:14px;user-select:text}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.stats b{display:block;font:700 36px/1 Plaque,sans-serif}.stats span{font-size:13px;line-height:1.2;display:block;margin-top:4px}
 .preuve{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
 .preuve svg{width:40px;border-radius:6px;display:block}
 .preuve b.v{color:var(--vert)}.preuve b.m{color:var(--rouge)}
@@ -113,6 +113,8 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pas{display:grid;grid-template-columns:30px 1fr;gap:12px}.pas b{width:30px;height:30px;border-radius:50%;background:var(--bleu);color:#fff;display:grid;place-items:center}
 #panneau .actions{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 #panneau .gris{background:#f1edf5}
+.regl{display:grid;gap:8px}select{font:700 17px/1.2 Texte,system-ui,sans-serif;color:inherit;background:#f1edf5;border:0;border-radius:8px;padding:12px;min-height:48px;width:100%}
+.regl .bleu{justify-self:start}strong.p{color:var(--rouge)}.liens{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}.liens a,.liens button{color:var(--bleu);text-decoration:underline;font:inherit;padding:10px 0;min-height:44px}
 .jours{display:grid;gap:6px}
 .jours button{display:grid;grid-template-columns:44px 1fr auto;gap:10px;text-align:left;background:#f1edf5;align-items:center;padding:8px 14px}
 .jours b{font:700 24px/1 Plaque,sans-serif;color:var(--bleu)}.jours small{display:block;font-weight:500;font-size:14px;color:var(--gris)}
@@ -147,23 +149,23 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 </head>
 <body>
 <main>
- <header><h1 class="plaque">L’Énigme du Jour</h1>
+ <header><h1 class="plaque" id="titre">L’Énigme du Jour</h1>
   <nav><button class="ic" id="b-aide" aria-label="Règles du jeu"><svg viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.500v.1"/></svg></button>
   <button class="ic" id="b-jours" aria-label="Autres enquêtes"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg></button>
-  <button class="ic" id="b-son" aria-label="Son"></button></nav></header>
+  <button class="ic" id="b-regl" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.800"/><circle cx="10" cy="17" r="2.800"/></svg></button></nav></header>
  <section id="accueil" hidden></section>
  <section id="jeu" hidden></section>
  <section id="fin" hidden></section>
 <footer class="pied"><a href="/fr/">Un jeu Oytaub</a> <a href="mailto:contact@oytaub.com">Nous écrire</a></footer>
-<noscript><p>L’Énigme du Jour a besoin de JavaScript pour fonctionner.</p></noscript>
+<noscript><p>Jeu d’enquête gratuit : chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score. Sans compte.</p><p>L’Énigme du Jour a besoin de JavaScript pour fonctionner.</p></noscript>
 </main>
 <div id="voile" hidden><div id="panneau" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-<script src="js/portal.js?v=d8950350"></script>
-<script src="js/logic.js?v=d8950350"></script>
-<script src="js/cases.js?v=d8950350"></script>
-<script src="js/stories.js?v=d8950350"></script>
-<script src="js/puzzles.js?v=d8950350"></script>
-<script src="js/art.js?v=d8950350"></script>
-<script src="js/game.js?v=d8950350"></script>
+<script src="js/portal.js?v=ef5aa49f"></script>
+<script src="js/logic.js?v=ef5aa49f"></script>
+<script src="js/i18n.js?v=ef5aa49f"></script>
+<script src="js/stories.js?v=ef5aa49f"></script>
+<script src="js/puzzles.js?v=ef5aa49f"></script>
+<script src="js/art.js?v=ef5aa49f"></script>
+<script src="js/game.js?v=ef5aa49f"></script>
 </body>
 </html>
