@@ -34,8 +34,8 @@ PRODUCTS = [
     dict(id='raft', name='Raft Diner', os='Android', cat='GameApplication', names={'fr': 'Resto Radeau'}, play='com.oytaub.raftdiner',
          privacy='/raft-diner/privacy{lang}',
          art='<img src="/assets/raft-diner.webp" srcset="/assets/raft-diner-960.webp 960w, /assets/raft-diner.webp 1600w" sizes="(max-width:560px) 660px, (max-width:860px) 100vw, max(50vw, 725px)" width="1600" height="708" loading="lazy" alt="{alt}">'),
-    # Browser game: no store page and nothing collected, so no `play`, no `privacy`.
-    dict(id='enigme', name='Enigma of the Day', os='Web browser', cat='GameApplication', web='/enigme/{l}/',
+    # Browser game: no store page yet, so no `play`.
+    dict(id='enigme', name='Enigma of the Day', os='Web browser', cat='GameApplication', web='/enigme/{l}/', privacy='/enigme-du-jour/privacy{lang}',
          names={'fr': 'L’Énigme du Jour', 'es': 'El Enigma del Día', 'de': 'Das Rätsel des Tages', 'pt': 'O Enigma do Dia'},
          art='<img src="/assets/enigme.webp" width="960" height="792" loading="lazy" alt="{alt}">'),
 ]
