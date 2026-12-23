@@ -80,22 +80,51 @@
   }
 
   /* ---- écrans ---- */
-  function show(id) { ['accueil', 'jeu', 'fin'].forEach(function (x) { $(x).hidden = x !== id; }); clearInterval(tick); scrollTo(0, 0); }
+  function show(id) { ['accueil', 'jeu', 'fin'].forEach(function (x) { $(x).hidden = x !== id; }); $('b-jours').hidden = false; clearInterval(tick); scrollTo(0, 0); }
   function rule(c) { return cap(U('rule', { K: T.num[c.m] })); }
 
-  function open(n) {
+  /* Écran d'accueil : la photo du jour épinglée, la série de la semaine, les autres enquêtes. */
+  var ICON = {
+    cases: '<svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>',
+    invite: '<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M19 6v6M16 9h6"/></svg>'
+  };
+  function home() { open(today(), true); }
+  function week() {
+    var n = today(), s = '';
+    for (var i = 0, k = Math.max(0, n - 3); i < 7; i++, k++) {
+      var d = save.days[k] || {}, ok = d.done === 1;
+      s += '<span>' + dateOf(k).toLocaleDateString(T.locale, { weekday: 'short' }) + '<svg viewBox="0 0 40 40">' +
+        (ok ? '<circle cx="20" cy="20" r="' + (d.live ? 17 : 15.5) + '" fill="' + (d.live ? '#23764a' : '#fff') + '" stroke="#23764a" stroke-width="' + (d.live ? 0 : 3) + '"/><path d="M12 21l6 6 11-13" stroke="' + (d.live ? '#fff' : '#23764a') + '"/>'
+          : d.done ? '<circle cx="20" cy="20" r="17" fill="#c9301f"/><path d="M14 14l12 12M26 14L14 26" stroke="#fff"/>'
+          : k === n ? '<circle cx="20" cy="20" r="15.5" fill="#fff" stroke="#c9301f" stroke-width="4"/>' : '<circle cx="20" cy="20" r="17" fill="#e6e0ec"/>') + '</svg></span>';
+    }
+    return s;
+  }
+  function board(d) {
+    var over = d && d.done, k = streak();
+    $('accueil').innerHTML = '<div class="epingle"><div class="cadre">' + A.photo(cur.sus, cur.bg, cur.season) + '<h2>' + cur.title + '</h2><p>' + U('num', { d: longDate(cur.n), n: cur.n + 1 }) + '</p></div>' +
+      '<svg class="punaise" viewBox="0 0 34 34" aria-hidden="true"><circle cx="19" cy="20" r="11" fill="rgba(80,40,10,.35)"/><circle cx="17" cy="16" r="11" fill="#c9301f"/><circle cx="13" cy="12" r="3.500" fill="#f08a7c"/></svg></div>' +
+      '<div class="txt tableau"><button class="' + (over ? 'bleu' : 'rouge') + '" id="b-go">' + U(over ? 'giveUp' : d ? 'resume' : 'go') + '</button>' +
+      '<div class="bloc"><p class="serie"><b>' + (k > 1 ? U('shStreak', { n: k }) : U(k ? 'wk1' : over ? 'next' : 'wk0')) + '</b><span>' + U(over ? 'wkOk' : 'wkEnd') + '</span></p><div class="semaine" aria-hidden="true">' + week() + '</div></div>' +
+      '<div class="tuiles"><button class="blanc" id="b-cas">' + ICON.cases + '<span>' + U('cases') + '</span></button><button class="blanc" id="b-inv">' + ICON.invite + '<span>' + U('inviteS') + '</span></button></div></div>';
+    $('b-cas').onclick = days;
+  }
+
+  /* `hub` : rester sur l'accueil même si l'enquête du jour est finie. */
+  function open(n, hub) {
     if (cur && !$('jeu').hidden) Portal.gameplayStop();
     cur = load(n); sel = -1;
     var d = save.days[n];
-    if (d && d.done) return end(false);
-    show('accueil');
+    if (d && d.done && !hub) return end(false);
+    show('accueil'); $('b-jours').hidden = n === today();
+    if (n === today()) board(d); else
     $('accueil').innerHTML = '<div class="cadre">' + A.photo(cur.sus, cur.bg, cur.season) + '</div><div class="txt">' +
       '<p class="date">' + U('num', { d: longDate(n), n: n + 1 }) + '</p><h2>' + cur.title + '</h2><p>' + cur.intro + '</p><p class="regle">' + rule(cur) + '</p>' +
       '<div class="rang"><button class="rouge" id="b-go">' + U(d ? 'resume' : 'go') + '</button>' + (n !== today() ? '<button class="blanc" id="b-auj">' + U('daily') + '</button>' : '') + '<button class="blanc" id="b-inv">' + U('invite') + '</button></div></div>';
     $('accueil').querySelectorAll('.who').forEach(function (g) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.style.cursor = 'default'; });
     $('b-inv').onclick = invite;
-    $('b-go').onclick = function () { sound('clic'); play(); if (!save.vu) help(); };
-    if ($('b-auj')) $('b-auj').onclick = function () { open(today()); };
+    $('b-go').onclick = function () { sound('clic'); if (d && d.done) return end(false); play(); if (!save.vu) help(); };
+    if ($('b-auj')) $('b-auj').onclick = home;
   }
 
   function play() {
@@ -254,12 +283,13 @@
     $('fin').innerHTML = '<div class="haut"><div style="display:grid;gap:10px"><span class="cachet' + (win ? ' ok' : '') + '">' + rank(d) + '</span><h2>' + U(win ? 'was' : 'wasL', { A: p }) + '</h2><button class="rouge part" style="justify-self:start">' + U('share') + '</button><p style="font-size:19px">' + T.story(cur.fin, p) + '</p>' +
       ex.map(function (i, k) { return '<p>' + T.story(TEXT.x[(cur.n * 3 + k) % TEXT.x.length], cur.sus[i]) + '</p>'; }).join('') + '</div><div class="cadre vedette">' + A.star(p, c, cur.bg, cur.season) + '</div></div>' +
       '<div class="bas"><div style="display:grid;gap:14px"><div class="bloc"><h3>' + U('score') + '</h3><p class="score" id="score">' + shareText() + '</p><button class="rouge part" id="b-part">' + U('share') + '</button><button class="blanc bord" id="f-inv">' + U('invite') + '</button></div>' +
-      '<div class="bloc"><h3>' + U('next') + '</h3><p class="gros" id="rebours"></p><p>' + U('nextT') + '</p><button class="bleu" id="b-prev"' + (today() < 1 ? ' hidden' : '') + '>' + U(next ? 'playDaily' : 'other') + '</button></div>' +
+      '<div class="bloc"><h3>' + U('next') + '</h3><p class="gros" id="rebours"></p><p>' + U('nextT') + '</p><button class="bleu" id="b-prev"' + (today() < 1 ? ' hidden' : '') + '>' + U(next ? 'playDaily' : 'other') + '</button><button class="blanc bord" id="b-home">' + U('home') + '</button></div>' +
       '<div class="bloc"><h3>' + U('book') + '</h3><div class="stats"><p><b>' + all.length + '</b><span>' + U('s1') + '</span></p><p><b>' + won.length + '</b><span>' + U('s2') + '</span></p><p><b>' + pure.length + '</b><span>' + U('s3') + '</span></p><p><b>' + streak() + '</b><span>' + U('s4') + '</span></p></div></div></div>' +
       '<div class="bloc"><h3>' + U('sol') + '</h3><p>' + rule(cur) + ' ' + U('solT') + '</p>' + cur.sus.map(function (q, i) {
         return '<div class="preuve">' + A.portrait(q, i) + '<p><b class="' + (cur.sol.truth[i] ? 'v' : 'm') + '">' + U(cur.sol.truth[i] ? 'toldY' : 'toldN', { A: q }) + '</b> ' + T.quote(says(i)) + '<br>' + (i === c ? U('itIs', { A: q }) : U('itWere', { A: q }) + T.why(L.why(cur.sus, cur.st, i), cur.m, q)) + '</p></div>';
       }).join('') + '</div></div>';
     $('fin').querySelectorAll('.part').forEach(function (b) { b.onclick = share; }); $('f-inv').onclick = invite;
+    $('b-home').onclick = home;
     $('b-prev').onclick = function () { if (next) open(today()); else days(); };
     var cd = function () { var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.round((m - n) / 1000)), z = function (x) { return String(x).padStart(2, '0'); }; $('rebours').textContent = z(Math.floor(s / 3600)) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60); };
     cd(); tick = setInterval(cd, 1000);
@@ -270,12 +300,12 @@
   function invite() { sound('clic'); send(this, U('inviteT', { t: U('title') }) + link(), 'invite', 'invited', 'invite'); }
   /* Feuille de partage du téléphone, sinon copie ; si la copie est refusée, le texte est affiché et sélectionné. */
   function send(b, t, label, copied, type) {
-    var copy = function () {
+    var was = b.innerHTML, copy = function () {
       var ko = function () {
         panel('<h2>' + U(label) + '</h2><p class="score" id="p-txt">' + t + '</p><button class="gris" id="p-x">' + U('close') + '</button>'); $('p-x').onclick = close;
         var r = document.createRange(), s = getSelection(); r.selectNodeContents($('p-txt')); s.removeAllRanges(); s.addRange(r);
       };
-      try { navigator.clipboard.writeText(t).then(function () { b.textContent = U(copied); setTimeout(function () { b.textContent = U(label); }, 2500); }, ko); } catch (e) { ko(); }
+      try { navigator.clipboard.writeText(t).then(function () { b.textContent = U(copied); setTimeout(function () { b.innerHTML = was; }, 2500); }, ko); } catch (e) { ko(); }
     };
     track('share', { content_type: type, item_id: type === 'score' ? 'case' : 'game', method: app ? 'android' : 'web' });
     if (app) Portal.share(t, U(label));
@@ -314,7 +344,7 @@
     } else if (Portal.hasStats()) h += '<p class="liens">' + policy + '</p>';
     panel(h + '<button class="rouge" id="p-x">' + U('close') + '</button>'); $('panneau').dataset.p = 'reglages';
     $('p-x').onclick = close;
-    $('r-lang').onchange = function () { var l = this.value; setLang(l).then(function () { save.lang = l; store(); remind(); if (window.ENIGME_LANG) { window.ENIGME_LANG = l; history.replaceState(null, '', new URL(SITE).pathname + l + '/'); } clearInterval(tick); open(cur.n); settings(); }); };
+    $('r-lang').onchange = function () { var l = this.value; setLang(l).then(function () { save.lang = l; store(); remind(); if (window.ENIGME_LANG) { window.ENIGME_LANG = l; history.replaceState(null, '', new URL(SITE).pathname + l + '/'); } clearInterval(tick); open(cur.n, !$('accueil').hidden); settings(); }); };
     $('r-inv').onclick = invite;
     $('r-son').onclick = function () { save.muet = save.muet ? 0 : 1; store(); this.textContent = U(save.muet ? 'son1' : 'son0'); sound('clic'); };
     if ($('r-stat')) $('r-stat').onclick = function () { save.stats = save.stats ? 0 : 1; store(); Portal.allowStats(!!save.stats); this.textContent = U(save.stats ? 'statsOn' : 'statsOff'); };
@@ -347,11 +377,12 @@
     } else if (day(cur.n).done === 1 && won >= 4 && won - (save.avis || -20) >= 20) { save.avis = won; store(); track('review_prompt'); Portal.review(); }
   }
 
+  $('titre').onclick = function () { if (!$('jeu').hidden) store(); home(); };
   $('b-aide').onclick = help; $('b-jours').onclick = days; $('b-regl').onclick = function () { settings(); };
   var shown = today();
   function wake() {
     // le jour a changé : on ne coupe pas une enquête en cours
-    if (cur && today() !== shown && $('jeu').hidden) { shown = today(); onClose = null; close(); open(shown); }
+    if (cur && today() !== shown && $('jeu').hidden) { shown = today(); onClose = null; close(); home(); }
     remind();
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (T) wake(); });
@@ -362,7 +393,7 @@
   Portal.back = function () {
     if (!$('voile').hidden) { close(); return true; }
     if (!$('jeu').hidden) { store(); open(cur.n); return true; }
-    if (cur && cur.n !== today()) { open(today()); return true; }
+    if (cur && (cur.n !== today() || !$('fin').hidden)) { home(); return true; }
     return false;
   };
   Portal.init().then(function () {
@@ -373,7 +404,7 @@
       Object.keys(o).forEach(function (k) { if (k >= 6) save.days[k - 6] = o[k]; });
     }
     return setLang(window.ENIGME_LANG || save.lang || guess()).catch(function () { return setLang('fr'); });
-  }).then(function () { open(Math.max(0, today())); remind(); if (app) Portal.askShop();
+  }).then(function () { open(Math.max(0, today()), true); remind(); if (app) Portal.askShop();
     if (!Portal.hasStats()) return;
     if (save.stats === undefined && !Portal.mustAsk()) { save.stats = 1; store(); }
     Portal.allowStats(!!save.stats); if (save.stats === undefined) askStats();
