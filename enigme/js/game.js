@@ -89,8 +89,9 @@
     show('accueil');
     $('accueil').innerHTML = '<div class="cadre">' + A.photo(cur.sus, cur.bg, cur.season) + '</div><div class="txt">' +
       '<p class="date">' + U('num', { d: longDate(n), n: n + 1 }) + '</p><h2>' + cur.title + '</h2><p>' + cur.intro + '</p><p class="regle">' + rule(cur) + '</p>' +
-      '<div class="rang"><button class="rouge" id="b-go">' + U(d ? 'resume' : 'go') + '</button>' + (n !== today() ? '<button class="blanc" id="b-auj">' + U('daily') + '</button>' : '') + '</div></div>';
+      '<div class="rang"><button class="rouge" id="b-go">' + U(d ? 'resume' : 'go') + '</button>' + (n !== today() ? '<button class="blanc" id="b-auj">' + U('daily') + '</button>' : '') + '<button class="blanc" id="b-inv">' + U('invite') + '</button></div></div>';
     $('accueil').querySelectorAll('.who').forEach(function (g) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.style.cursor = 'default'; });
+    $('b-inv').onclick = invite;
     $('b-go').onclick = function () { sound('clic'); play(); if (!save.vu) help(); };
     if ($('b-auj')) $('b-auj').onclick = function () { open(today()); };
   }
@@ -247,30 +248,34 @@
     var won = all.filter(function (x) { return x.done === 1; }), pure = won.filter(function (x) { return !x.err.length && !x.hints.length; });
     var ex = cur.sus.map(function (q, i) { return i; }).filter(function (i) { return i !== c && !cur.sol.truth[i]; });
     var next = cur.n !== today() && !done(today());
-    $('fin').innerHTML = '<div class="haut"><div style="display:grid;gap:10px"><span class="cachet' + (win ? ' ok' : '') + '">' + rank(d) + '</span><h2>' + U(win ? 'was' : 'wasL', { A: p }) + '</h2><p style="font-size:19px">' + T.story(cur.fin, p) + '</p>' +
+    $('fin').innerHTML = '<div class="haut"><div style="display:grid;gap:10px"><span class="cachet' + (win ? ' ok' : '') + '">' + rank(d) + '</span><h2>' + U(win ? 'was' : 'wasL', { A: p }) + '</h2><button class="rouge part" style="justify-self:start">' + U('share') + '</button><p style="font-size:19px">' + T.story(cur.fin, p) + '</p>' +
       ex.map(function (i, k) { return '<p>' + T.story(TEXT.x[(cur.n * 3 + k) % TEXT.x.length], cur.sus[i]) + '</p>'; }).join('') + '</div><div class="cadre vedette">' + A.star(p, c, cur.bg, cur.season) + '</div></div>' +
-      '<div class="bas"><div style="display:grid;gap:14px"><div class="bloc"><h3>' + U('score') + '</h3><p class="score" id="score">' + shareText() + '</p><button class="rouge" id="b-part">' + U('share') + '</button></div>' +
+      '<div class="bas"><div style="display:grid;gap:14px"><div class="bloc"><h3>' + U('score') + '</h3><p class="score" id="score">' + shareText() + '</p><button class="rouge part" id="b-part">' + U('share') + '</button><button class="blanc bord" id="f-inv">' + U('invite') + '</button></div>' +
       '<div class="bloc"><h3>' + U('next') + '</h3><p class="gros" id="rebours"></p><p>' + U('nextT') + '</p><button class="bleu" id="b-prev"' + (today() < 1 ? ' hidden' : '') + '>' + U(next ? 'playDaily' : 'other') + '</button></div>' +
       '<div class="bloc"><h3>' + U('book') + '</h3><div class="stats"><p><b>' + all.length + '</b><span>' + U('s1') + '</span></p><p><b>' + won.length + '</b><span>' + U('s2') + '</span></p><p><b>' + pure.length + '</b><span>' + U('s3') + '</span></p><p><b>' + streak() + '</b><span>' + U('s4') + '</span></p></div></div></div>' +
       '<div class="bloc"><h3>' + U('sol') + '</h3><p>' + rule(cur) + ' ' + U('solT') + '</p>' + cur.sus.map(function (q, i) {
         return '<div class="preuve">' + A.portrait(q, i) + '<p><b class="' + (cur.sol.truth[i] ? 'v' : 'm') + '">' + U(cur.sol.truth[i] ? 'toldY' : 'toldN', { A: q }) + '</b> ' + T.quote(says(i)) + '<br>' + (i === c ? U('itIs', { A: q }) : U('itWere', { A: q }) + T.why(L.why(cur.sus, cur.st, i), cur.m, q)) + '</p></div>';
       }).join('') + '</div></div>';
-    $('b-part').onclick = share;
+    $('fin').querySelectorAll('.part').forEach(function (b) { b.onclick = share; }); $('f-inv').onclick = invite;
     $('b-prev').onclick = function () { if (next) open(today()); else days(); };
     var cd = function () { var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.round((m - n) / 1000)), z = function (x) { return String(x).padStart(2, '0'); }; $('rebours').textContent = z(Math.floor(s / 3600)) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60); };
     cd(); tick = setInterval(cd, 1000);
     if (fresh) $('fin').querySelector('h2').scrollIntoView({ block: 'nearest' });
     if (fresh) after(won.length);
   }
-  function share() {
-    var t = shareText(), b = $('b-part');
-    var said = function (x) { b.textContent = x; setTimeout(function () { b.textContent = U('share'); }, 2500); };
+  function share() { send(this, shareText(), 'share', 'copied', 'score'); }
+  function invite() { sound('clic'); send(this, U('inviteT', { t: U('title') }) + (SITE ? '\n' + SITE + T.lang + '/' : ''), 'invite', 'invited', 'invite'); }
+  /* Feuille de partage du téléphone, sinon copie ; si la copie est refusée, le texte est affiché et sélectionné. */
+  function send(b, t, label, copied, type) {
     var copy = function () {
-      var ko = function () { var r = document.createRange(); r.selectNodeContents($('score')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); said(U('select')); };
-      try { navigator.clipboard.writeText(t).then(function () { said(U('copied')); }, ko); } catch (e) { ko(); }
+      var ko = function () {
+        panel('<h2>' + U(label) + '</h2><p class="score" id="p-txt">' + t + '</p><button class="gris" id="p-x">' + U('close') + '</button>'); $('p-x').onclick = close;
+        var r = document.createRange(), s = getSelection(); r.selectNodeContents($('p-txt')); s.removeAllRanges(); s.addRange(r);
+      };
+      try { navigator.clipboard.writeText(t).then(function () { b.textContent = U(copied); setTimeout(function () { b.textContent = U(label); }, 2500); }, ko); } catch (e) { ko(); }
     };
-    track('share', { content_type: 'score', item_id: 'case', method: app ? 'android' : 'web' });
-    if (app) Portal.share(t, U('share'));
+    track('share', { content_type: type, item_id: type === 'score' ? 'case' : 'game', method: app ? 'android' : 'web' });
+    if (app) Portal.share(t, U(label));
     else if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: t }).catch(function (e) { if (e.name !== 'AbortError') copy(); });
     else copy();
   }
@@ -295,7 +300,7 @@
   function hour(h) { return new Date(2026, 0, 1, h).toLocaleTimeString(T.locale, { hour: 'numeric', minute: '2-digit' }); }
   function settings(msg) {
     var policy = '<a href="' + PRIVACY + (T.lang === 'en' ? '' : T.lang + '/') + '">' + U('privacy') + '</a>';
-    var h = '<h2>' + U('reglages') + '</h2><label class="regl"><b>' + U('lang') + '</b><select id="r-lang">' + I.LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === T.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' +
+    var h = '<h2>' + U('reglages') + '</h2><button class="bleu" id="r-inv">' + U('invite') + '</button><label class="regl"><b>' + U('lang') + '</b><select id="r-lang">' + I.LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === T.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' +
       '<button class="gris" id="r-son">' + U(save.muet ? 'son1' : 'son0') + '</button>' + (Portal.hasStats() ? '<button class="gris" id="r-stat">' + U(save.stats ? 'statsOn' : 'statsOff') + '</button>' : '');
     if (app) {
       h += '<div class="regl"><label for="r-rap"><b>' + U('remind') + '</b></label><select id="r-rap"><option value="-1">' + U('remindOff') + '</option>';
@@ -307,6 +312,7 @@
     panel(h + '<button class="rouge" id="p-x">' + U('close') + '</button>'); $('panneau').dataset.p = 'reglages';
     $('p-x').onclick = close;
     $('r-lang').onchange = function () { var l = this.value; setLang(l).then(function () { save.lang = l; store(); remind(); if (window.ENIGME_LANG) { window.ENIGME_LANG = l; history.replaceState(null, '', new URL(SITE).pathname + l + '/'); } clearInterval(tick); open(cur.n); settings(); }); };
+    $('r-inv').onclick = invite;
     $('r-son').onclick = function () { save.muet = save.muet ? 0 : 1; store(); this.textContent = U(save.muet ? 'son1' : 'son0'); sound('clic'); };
     if ($('r-stat')) $('r-stat').onclick = function () { save.stats = save.stats ? 0 : 1; store(); Portal.allowStats(!!save.stats); this.textContent = U(save.stats ? 'statsOn' : 'statsOff'); };
     if (!app) return;
