@@ -4,6 +4,8 @@
   var KEY = 'enigme-du-jour.1', TRIES = 2, HINTS = 2;
   /* Site : adresse du jeu et langue de la page, posées par tools/site.py. */
   var SITE = window.ENIGME_SITE || '', PRIVACY = 'https://oytaub.com/enigme-du-jour/privacy/';
+  /* Dans l'app, tout partage mène à la fiche Google Play ; sur le site, à la version web. */
+  var STORE = 'https://play.google.com/store/apps/details?id=com.oytaub.dailyenigma&referrer=utm_source%3Dshare';
   var app = false, T, U, TEXT; // app Android ? ; textes de la langue (i18n.js), raccourci T.ui, affaires et excuses
   var $ = function (id) { return document.getElementById(id); };
   var save = { v: 2, days: {}, vu: 0, muet: 0 }, cur = null, sel = -1, tick = 0;
@@ -233,12 +235,13 @@
   }
 
   /* ---- résultat ---- */
+  function link() { return app ? '\n' + STORE : SITE ? '\n' + SITE + T.lang + '/' : ''; }
   function shareText() {
     var d = day(cur.n), s = U('shN', { t: U('title'), n: cur.n + 1 }) + '\n' + cur.title + '\n';
     s += d.err.map(function () { return '🟥'; }).join('') + (d.done === 1 ? '🟩' : '') + d.hints.map(function () { return '💡'; }).join('');
     s += '\n' + (d.done === 1 ? U('shWin', { m: Math.floor(d.t / 60), s: String(d.t % 60).padStart(2, '0') }) : U('shLose'));
     var k = streak(); if (d.live && k > 1) s += '\n' + U('shStreak', { n: k });
-    return s + (SITE ? '\n' + SITE + T.lang + '/' : '');
+    return s;
   }
 
   function end(fresh) {
@@ -263,8 +266,8 @@
     if (fresh) $('fin').querySelector('h2').scrollIntoView({ block: 'nearest' });
     if (fresh) after(won.length);
   }
-  function share() { send(this, shareText(), 'share', 'copied', 'score'); }
-  function invite() { sound('clic'); send(this, U('inviteT', { t: U('title') }) + (SITE ? '\n' + SITE + T.lang + '/' : ''), 'invite', 'invited', 'invite'); }
+  function share() { send(this, shareText() + link(), 'share', 'copied', 'score'); }
+  function invite() { sound('clic'); send(this, U('inviteT', { t: U('title') }) + link(), 'invite', 'invited', 'invite'); }
   /* Feuille de partage du téléphone, sinon copie ; si la copie est refusée, le texte est affiché et sélectionné. */
   function send(b, t, label, copied, type) {
     var copy = function () {
@@ -364,7 +367,6 @@
   };
   Portal.init().then(function () {
     app = Portal.name === 'android';
-    if (app) SITE = 'https://oytaub.com/enigme/';
     try { var s = JSON.parse(Portal.getItem(KEY)); if (s && s.days) save = s; } catch (e) { /* carnet neuf */ }
     if (save.v !== 2) { // la première version commençait six jours plus tôt
       var o = save.days; save.days = {}; save.v = 2;

@@ -34,8 +34,7 @@ PRODUCTS = [
     dict(id='raft', name='Raft Diner', os='Android', cat='GameApplication', names={'fr': 'Resto Radeau'}, play='com.oytaub.raftdiner',
          privacy='/raft-diner/privacy{lang}',
          art='<img src="/assets/raft-diner.webp" srcset="/assets/raft-diner-960.webp 960w, /assets/raft-diner.webp 1600w" sizes="(max-width:560px) 660px, (max-width:860px) 100vw, max(50vw, 725px)" width="1600" height="708" loading="lazy" alt="{alt}">'),
-    # Browser game: no store page yet, so no `play`.
-    dict(id='enigme', name='Small Town Liars', os='Web browser', cat='GameApplication', web='/enigme/{l}/', privacy='/enigme-du-jour/privacy{lang}',
+    dict(id='enigme', name='Small Town Liars', os='Android, Web browser', cat='GameApplication', play='com.oytaub.dailyenigma', web='/enigme/{l}/', privacy='/enigme-du-jour/privacy{lang}',
          names={'fr': 'L’Énigme du Jour', 'es': 'El Enigma del Día', 'de': 'Das Rätsel des Tages', 'pt': 'O Enigma do Dia'},
          art='<img src="/assets/enigme.webp" width="960" height="792" loading="lazy" alt="{alt}">'),
 ]
@@ -51,7 +50,7 @@ T = {
         hydro=('App for Wear OS watches', 'Water reminders that follow your heart rate, your activity and the weather, not a timer.', 'One-time purchase. No ads, no subscription, no account.', 'HydroPulse on a watch: balance at 49%, drink 100 mL'),
         pig=('Game for browser and Android', 'Build a pig, choose its skills, then watch it fight on its own.', 'Free, early version. A pig that nobody revives is gone for good.', 'A pink pig running with its arms wide open'),
         raft=('Game for Android', 'Seat hungry animals in a floating diner and keep the raft from tipping over.', 'Free. A one-time purchase removes the ads.', 'A rabbit, a cat, a pig and a hippo at their tables on a tilting raft'),
-        enigme=('Daily game for browser', 'Every day, a group photo and witnesses who may be lying. Find the culprit and share your score.', 'Free, no ads, no account. A new case every day at midnight.', 'Group photo of seven suspects on a snowy village square')),
+        enigme=('Daily game for browser and Android', 'Every day, a group photo and witnesses who may be lying. Find the culprit and share your score.', 'Free, no account. No ads in the browser; on Android, a one-time purchase removes them.', 'Group photo of seven suspects on a snowy village square')),
     'fr': dict(
         title='Oytaub – Jeux Android indépendants, applis bien-être et Wear OS', h1='Des jeux pour s’amuser, des applis pour aller mieux',
         desc='Oytaub publie des jeux et des applications indépendants : Onira, HydroPulse, PigWars, Resto Radeau et L’Énigme du Jour.',
@@ -61,7 +60,7 @@ T = {
         hydro=('Application pour montres Wear OS', 'Des rappels pour boire qui suivent votre fréquence cardiaque, votre activité et la météo, pas un minuteur.', 'Achat unique. Ni publicité, ni abonnement, ni compte.', 'HydroPulse sur une montre : équilibre à 49 %, boire 100 mL'),
         pig=('Jeu pour navigateur et Android', 'Créez un cochon, choisissez ses compétences, puis regardez-le se battre tout seul.', 'Gratuit, version en développement. Un cochon que personne ne ranime est perdu pour de bon.', 'Un cochon rose qui court les bras grands ouverts'),
         raft=('Jeu pour Android', 'Installez des animaux affamés dans un resto flottant et empêchez le radeau de chavirer.', 'Gratuit. Un achat unique retire les publicités.', 'Un lapin, un chat, un cochon et un hippopotame attablés sur un radeau qui penche'),
-        enigme=('Jeu quotidien pour navigateur', 'Chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score.', 'Gratuit, sans publicité ni compte. Une nouvelle affaire chaque jour à minuit.', 'Photo de groupe de suspects sur une place de village enneigée')),
+        enigme=('Jeu quotidien pour navigateur et Android', 'Chaque jour, une photo de groupe et des témoins dont certains mentent. Trouvez le coupable et partagez votre score.', 'Gratuit et sans compte. Pas de publicité dans le navigateur ; sur Android, un achat unique les retire.', 'Photo de groupe de suspects sur une place de village enneigée')),
     'es': dict(
         title='Oytaub – Juegos Android independientes, apps de bienestar y Wear OS', h1='Juegos para divertirse y apps que te cuidan',
         desc='Oytaub publica juegos y aplicaciones independientes: Onira, HydroPulse, PigWars, Raft Diner y El Enigma del Día.',
@@ -71,7 +70,7 @@ T = {
         hydro=('Aplicación para relojes Wear OS', 'Recordatorios para beber agua que siguen tu pulso, tu actividad y el tiempo, no un temporizador.', 'Pago único. Sin anuncios, sin suscripción, sin cuenta.', 'HydroPulse en un reloj: balance al 49 %, beber 100 mL'),
         pig=('Juego para navegador y Android', 'Crea un cerdo, elige sus habilidades y mira cómo pelea él solo.', 'Gratis, versión en desarrollo. Un cerdo al que nadie reanima se pierde para siempre.', 'Un cerdo rosa que corre con los brazos abiertos'),
         raft=('Juego para Android', 'Sienta a animales hambrientos en un restaurante flotante y evita que la balsa vuelque.', 'Gratis. Un pago único quita los anuncios.', 'Un conejo, un gato, un cerdo y un hipopótamo a la mesa en una balsa inclinada'),
-        enigme=('Juego diario para navegador', 'Cada día, una foto de grupo y testigos que quizá mienten. Encuentra al culpable y comparte tu puntuación.', 'Gratis, sin anuncios y sin cuenta. Un caso nuevo cada día a medianoche.', 'Foto de grupo de sospechosos en una plaza nevada')),
+        enigme=('Juego diario para navegador y Android', 'Cada día, una foto de grupo y testigos que quizá mienten. Encuentra al culpable y comparte tu puntuación.', 'Gratis y sin cuenta. Sin anuncios en el navegador; en Android, un pago único los quita.', 'Foto de grupo de sospechosos en una plaza nevada')),
     'de': dict(
         title='Oytaub – Unabhängige Android-Spiele, Wellness- und Wear-OS-Apps', h1='Spiele, die Spaß machen, und Apps, die dir guttun',
         desc='Oytaub veröffentlicht unabhängige Spiele und Apps: Onira, HydroPulse, PigWars, Raft Diner und Das Rätsel des Tages.',
@@ -81,7 +80,7 @@ T = {
         hydro=('App für Wear-OS-Uhren', 'Trinkerinnerungen, die sich nach Puls, Aktivität und Wetter richten, nicht nach einem Timer.', 'Einmaliger Kauf. Keine Werbung, kein Abo, kein Konto.', 'HydroPulse auf einer Uhr: Bilanz bei 49 %, 100 mL trinken'),
         pig=('Spiel für Browser und Android', 'Erstelle ein Schwein, wähle seine Fähigkeiten und sieh zu, wie es allein kämpft.', 'Kostenlos, frühe Version. Ein Schwein, das niemand wiederbelebt, ist für immer weg.', 'Ein rosa Schwein, das mit ausgebreiteten Armen rennt'),
         raft=('Spiel für Android', 'Setze hungrige Tiere an die Tische eines schwimmenden Restaurants und halte das Floß im Gleichgewicht.', 'Kostenlos. Ein einmaliger Kauf entfernt die Werbung.', 'Hase, Katze, Schwein und Nilpferd an ihren Tischen auf einem kippenden Floß'),
-        enigme=('Tägliches Browserspiel', 'Jeden Tag ein Gruppenfoto und Zeugen, von denen manche lügen. Finde den Täter und teile dein Ergebnis.', 'Kostenlos, ohne Werbung und ohne Konto. Jeden Tag um Mitternacht ein neuer Fall.', 'Gruppenfoto von Verdächtigen auf einem verschneiten Dorfplatz')),
+        enigme=('Tägliches Spiel für Browser und Android', 'Jeden Tag ein Gruppenfoto und Zeugen, von denen manche lügen. Finde den Täter und teile dein Ergebnis.', 'Kostenlos und ohne Konto. Im Browser ohne Werbung, auf Android entfernt sie ein einmaliger Kauf.', 'Gruppenfoto von Verdächtigen auf einem verschneiten Dorfplatz')),
     'pt': dict(
         title='Oytaub – Jogos Android independentes, apps de bem-estar e Wear OS', h1='Jogos para se divertir e apps que cuidam de você',
         desc='A Oytaub publica jogos e aplicativos independentes: Onira, HydroPulse, PigWars, Raft Diner e O Enigma do Dia.',
@@ -91,7 +90,7 @@ T = {
         hydro=('Aplicativo para relógios Wear OS', 'Lembretes de água que seguem o seu pulso, a sua atividade e o clima, não um cronômetro.', 'Compra única. Sem anúncios, sem assinatura, sem conta.', 'HydroPulse em um relógio: saldo em 49%, beber 100 mL'),
         pig=('Jogo para navegador e Android', 'Crie um porco, escolha as habilidades dele e veja-o lutar sozinho.', 'Grátis, versão em desenvolvimento. Um porco que ninguém reanima se perde para sempre.', 'Um porco rosa correndo de braços abertos'),
         raft=('Jogo para Android', 'Acomode animais famintos em um restaurante flutuante e não deixe a balsa virar.', 'Grátis. Uma compra única remove os anúncios.', 'Um coelho, um gato, um porco e um hipopótamo à mesa em uma balsa inclinada'),
-        enigme=('Jogo diário para navegador', 'Todo dia, uma foto de grupo e testemunhas que podem estar mentindo. Descubra o culpado e compartilhe sua pontuação.', 'Grátis, sem anúncios e sem conta. Um caso novo todo dia à meia-noite.', 'Foto de grupo de suspeitos em uma praça com neve')),
+        enigme=('Jogo diário para navegador e Android', 'Todo dia, uma foto de grupo e testemunhas que podem estar mentindo. Descubra o culpado e compartilhe sua pontuação.', 'Grátis e sem conta. Sem anúncios no navegador; no Android, uma compra única os remove.', 'Foto de grupo de suspeitos em uma praça com neve')),
 }
 
 
@@ -99,61 +98,61 @@ T = {
 FAQ = {
     'en': dict(about='About Oytaub', items=[
         ('What does Oytaub publish?',
-         'Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, PigWars, a pig auto-battler for browser and Android, Raft Diner, a balancing game for Android, and Small Town Liars, a daily detective game for browser.'),
+         'Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, PigWars, a pig auto-battler for browser and Android, Raft Diner, a balancing game for Android, and Small Town Liars, a daily detective game for browser and Android.'),
         ('Which games and apps are free?',
-         'Onira, PigWars and Raft Diner are free and show ads. In Onira and Raft Diner, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription. Small Town Liars is free, with no ads.'),
+         'Onira, PigWars and Raft Diner are free and show ads. In Onira and Raft Diner, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription. Small Town Liars is free: the browser version has no ads, and in the Android version a one-time purchase removes them.'),
         ('Do I need an account?',
          'No account is needed for Onira, HydroPulse, Raft Diner or Small Town Liars.'),
         ('Which devices do they run on?',
-         'Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android. Raft Diner runs on Android. Small Town Liars plays in a web browser, on a phone or a computer.'),
+         'Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android. Raft Diner runs on Android. Small Town Liars plays in a web browser or on Android.'),
         ('Which languages are available?',
          'Onira, HydroPulse and Small Town Liars are available in English, French, Spanish, German and Portuguese.'),
     ]),
     'fr': dict(about='À propos d’Oytaub', items=[
         ('Que publie Oytaub ?',
-         'Oytaub est un éditeur indépendant de jeux et d’applications. Il publie Onira, une application d’auto-hypnose pour Android, HydroPulse, un rappel pour boire de l’eau sur les montres Wear OS, PigWars, un jeu de combats automatiques de cochons pour navigateur et Android, Resto Radeau, un jeu d’équilibre pour Android, et L’Énigme du Jour, un jeu d’enquête quotidien pour navigateur.'),
+         'Oytaub est un éditeur indépendant de jeux et d’applications. Il publie Onira, une application d’auto-hypnose pour Android, HydroPulse, un rappel pour boire de l’eau sur les montres Wear OS, PigWars, un jeu de combats automatiques de cochons pour navigateur et Android, Resto Radeau, un jeu d’équilibre pour Android, et L’Énigme du Jour, un jeu d’enquête quotidien pour navigateur et Android.'),
         ('Quels jeux et applications sont gratuits ?',
-         'Onira, PigWars et Resto Radeau sont gratuits et affichent des publicités. Dans Onira et Resto Radeau, un achat unique les retire. HydroPulse s’achète une seule fois, sans publicité ni abonnement. L’Énigme du Jour est gratuit et sans publicité.'),
+         'Onira, PigWars et Resto Radeau sont gratuits et affichent des publicités. Dans Onira et Resto Radeau, un achat unique les retire. HydroPulse s’achète une seule fois, sans publicité ni abonnement. L’Énigme du Jour est gratuit : sans publicité dans le navigateur, et avec un achat unique pour les retirer sur Android.'),
         ('Faut-il créer un compte ?',
          'Aucun compte n’est nécessaire pour Onira, HydroPulse, Resto Radeau ou L’Énigme du Jour.'),
         ('Sur quels appareils fonctionnent-ils ?',
-         'Onira fonctionne sur les téléphones Android. HydroPulse fonctionne sur les montres équipées de Wear OS 3.0 ou plus récent, comme la Pixel Watch et la Galaxy Watch 4 ou plus récente. PigWars se joue dans un navigateur ou sur Android. Resto Radeau fonctionne sur Android. L’Énigme du Jour se joue dans un navigateur, sur téléphone ou ordinateur.'),
+         'Onira fonctionne sur les téléphones Android. HydroPulse fonctionne sur les montres équipées de Wear OS 3.0 ou plus récent, comme la Pixel Watch et la Galaxy Watch 4 ou plus récente. PigWars se joue dans un navigateur ou sur Android. Resto Radeau fonctionne sur Android. L’Énigme du Jour se joue dans un navigateur ou sur Android.'),
         ('Quelles langues sont disponibles ?',
          'Onira, HydroPulse et L’Énigme du Jour sont disponibles en français, anglais, espagnol, allemand et portugais.'),
     ]),
     'es': dict(about='Sobre Oytaub', items=[
         ('¿Qué publica Oytaub?',
-         'Oytaub es un editor independiente de juegos y aplicaciones. Publica Onira, una aplicación de autohipnosis para Android, HydroPulse, un recordatorio para beber agua en relojes Wear OS, PigWars, un juego de combates automáticos de cerdos para navegador y Android, Raft Diner, un juego de equilibrio para Android, y El Enigma del Día, un juego diario de detectives para navegador.'),
+         'Oytaub es un editor independiente de juegos y aplicaciones. Publica Onira, una aplicación de autohipnosis para Android, HydroPulse, un recordatorio para beber agua en relojes Wear OS, PigWars, un juego de combates automáticos de cerdos para navegador y Android, Raft Diner, un juego de equilibrio para Android, y El Enigma del Día, un juego diario de detectives para navegador y Android.'),
         ('¿Qué juegos y aplicaciones son gratis?',
-         'Onira, PigWars y Raft Diner son gratis y muestran anuncios. En Onira y Raft Diner, un pago único los quita. HydroPulse se compra una sola vez, sin anuncios ni suscripción. El Enigma del Día es gratis y sin anuncios.'),
+         'Onira, PigWars y Raft Diner son gratis y muestran anuncios. En Onira y Raft Diner, un pago único los quita. HydroPulse se compra una sola vez, sin anuncios ni suscripción. El Enigma del Día es gratis: sin anuncios en el navegador, y con un pago único para quitarlos en Android.'),
         ('¿Hace falta crear una cuenta?',
          'No hace falta ninguna cuenta para Onira, HydroPulse, Raft Diner ni El Enigma del Día.'),
         ('¿En qué dispositivos funcionan?',
-         'Onira funciona en móviles Android. HydroPulse funciona en relojes con Wear OS 3.0 o posterior, como Pixel Watch y Galaxy Watch 4 o posterior. PigWars se juega en un navegador o en Android. Raft Diner funciona en Android. El Enigma del Día se juega en un navegador, en el móvil o en el ordenador.'),
+         'Onira funciona en móviles Android. HydroPulse funciona en relojes con Wear OS 3.0 o posterior, como Pixel Watch y Galaxy Watch 4 o posterior. PigWars se juega en un navegador o en Android. Raft Diner funciona en Android. El Enigma del Día se juega en un navegador o en Android.'),
         ('¿Qué idiomas están disponibles?',
          'Onira, HydroPulse y El Enigma del Día están disponibles en español, inglés, francés, alemán y portugués.'),
     ]),
     'de': dict(about='Über Oytaub', items=[
         ('Was veröffentlicht Oytaub?',
-         'Oytaub ist ein unabhängiger Anbieter von Spielen und Apps. Oytaub veröffentlicht Onira, eine Selbsthypnose-App für Android, HydroPulse, eine Trinkerinnerung für Wear-OS-Uhren, PigWars, einen Schweine-Auto-Battler für Browser und Android, Raft Diner, ein Balancespiel für Android, und Das Rätsel des Tages, ein tägliches Detektivspiel für den Browser.'),
+         'Oytaub ist ein unabhängiger Anbieter von Spielen und Apps. Oytaub veröffentlicht Onira, eine Selbsthypnose-App für Android, HydroPulse, eine Trinkerinnerung für Wear-OS-Uhren, PigWars, einen Schweine-Auto-Battler für Browser und Android, Raft Diner, ein Balancespiel für Android, und Das Rätsel des Tages, ein tägliches Detektivspiel für Browser und Android.'),
         ('Welche Spiele und Apps sind kostenlos?',
-         'Onira, PigWars und Raft Diner sind kostenlos und zeigen Werbung. In Onira und Raft Diner entfernt ein einmaliger Kauf die Werbung. HydroPulse wird einmalig gekauft, ohne Werbung und ohne Abo. Das Rätsel des Tages ist kostenlos und ohne Werbung.'),
+         'Onira, PigWars und Raft Diner sind kostenlos und zeigen Werbung. In Onira und Raft Diner entfernt ein einmaliger Kauf die Werbung. HydroPulse wird einmalig gekauft, ohne Werbung und ohne Abo. Das Rätsel des Tages ist kostenlos: im Browser ohne Werbung, auf Android entfernt sie ein einmaliger Kauf.'),
         ('Brauche ich ein Konto?',
          'Für Onira, HydroPulse, Raft Diner und Das Rätsel des Tages ist kein Konto nötig.'),
         ('Auf welchen Geräten laufen sie?',
-         'Onira läuft auf Android-Handys. HydroPulse läuft auf Uhren mit Wear OS 3.0 oder neuer, etwa Pixel Watch und Galaxy Watch 4 oder neuer. PigWars spielst du im Browser oder auf Android. Raft Diner läuft auf Android. Das Rätsel des Tages spielst du im Browser, auf dem Handy oder am Computer.'),
+         'Onira läuft auf Android-Handys. HydroPulse läuft auf Uhren mit Wear OS 3.0 oder neuer, etwa Pixel Watch und Galaxy Watch 4 oder neuer. PigWars spielst du im Browser oder auf Android. Raft Diner läuft auf Android. Das Rätsel des Tages spielst du im Browser oder auf Android.'),
         ('Welche Sprachen gibt es?',
          'Onira, HydroPulse und Das Rätsel des Tages gibt es auf Deutsch, Englisch, Französisch, Spanisch und Portugiesisch.'),
     ]),
     'pt': dict(about='Sobre a Oytaub', items=[
         ('O que a Oytaub publica?',
-         'A Oytaub é uma editora independente de jogos e aplicativos. Ela publica o Onira, um aplicativo de auto-hipnose para Android, o HydroPulse, um lembrete de água para relógios Wear OS, o PigWars, um jogo de batalhas automáticas de porcos para navegador e Android, o Raft Diner, um jogo de equilíbrio para Android, e O Enigma do Dia, um jogo diário de detetive para navegador.'),
+         'A Oytaub é uma editora independente de jogos e aplicativos. Ela publica o Onira, um aplicativo de auto-hipnose para Android, o HydroPulse, um lembrete de água para relógios Wear OS, o PigWars, um jogo de batalhas automáticas de porcos para navegador e Android, o Raft Diner, um jogo de equilíbrio para Android, e O Enigma do Dia, um jogo diário de detetive para navegador e Android.'),
         ('Quais jogos e aplicativos são grátis?',
-         'Onira, PigWars e Raft Diner são grátis e exibem anúncios. No Onira e no Raft Diner, uma compra única remove os anúncios. O HydroPulse é comprado uma única vez, sem anúncios e sem assinatura. O Enigma do Dia é grátis e sem anúncios.'),
+         'Onira, PigWars e Raft Diner são grátis e exibem anúncios. No Onira e no Raft Diner, uma compra única remove os anúncios. O HydroPulse é comprado uma única vez, sem anúncios e sem assinatura. O Enigma do Dia é grátis: sem anúncios no navegador e, no Android, com uma compra única para removê-los.'),
         ('Preciso criar uma conta?',
          'Não é preciso ter conta para usar o Onira, o HydroPulse, o Raft Diner nem O Enigma do Dia.'),
         ('Em quais aparelhos eles funcionam?',
-         'O Onira funciona em celulares Android. O HydroPulse funciona em relógios com Wear OS 3.0 ou mais recente, como Pixel Watch e Galaxy Watch 4 ou mais recente. O PigWars roda no navegador ou no Android. O Raft Diner funciona no Android. O Enigma do Dia roda no navegador, no celular ou no computador.'),
+         'O Onira funciona em celulares Android. O HydroPulse funciona em relógios com Wear OS 3.0 ou mais recente, como Pixel Watch e Galaxy Watch 4 ou mais recente. O PigWars roda no navegador ou no Android. O Raft Diner funciona no Android. O Enigma do Dia roda no navegador ou no Android.'),
         ('Quais idiomas estão disponíveis?',
          'Onira, HydroPulse e O Enigma do Dia estão disponíveis em português, inglês, francês, espanhol e alemão.'),
     ]),
@@ -284,7 +283,10 @@ def llms():
         else:
             if p.get('site'):
                 out.append(f'  - Website: {p["site"].format(lang="/")}')
-            out.append(f'  - Google Play: {PLAY}{p["play"]}' if p.get('play') else f'  - Play: {SITE}{p["web"].format(l="en")}')
+            if p.get('play'):
+                out.append(f'  - Google Play: {PLAY}{p["play"]}')
+            if p.get('web', '').startswith('/'):
+                out.append(f'  - Play in the browser: {SITE}{p["web"].format(l="en")}')
         if not p.get('privacy'):
             continue
         privacy = p['privacy'].format(lang='/')

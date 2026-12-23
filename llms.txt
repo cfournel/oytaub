@@ -1,6 +1,6 @@
 # Oytaub
 
-> Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, PigWars, a pig auto-battler for browser and Android, Raft Diner, a balancing game for Android, and Small Town Liars, a daily detective game for browser.
+> Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, PigWars, a pig auto-battler for browser and Android, Raft Diner, a balancing game for Android, and Small Town Liars, a daily detective game for browser and Android.
 
 ## Games and apps
 
@@ -19,15 +19,16 @@
 - **Raft Diner** (Game for Android): Seat hungry animals in a floating diner and keep the raft from tipping over. Free. A one-time purchase removes the ads. Called Resto Radeau in Français.
   - Google Play: https://play.google.com/store/apps/details?id=com.oytaub.raftdiner
   - Privacy policy: https://oytaub.com/raft-diner/privacy/
-- **Small Town Liars** (Daily game for browser): Every day, a group photo and witnesses who may be lying. Find the culprit and share your score. Free, no ads, no account. A new case every day at midnight. Called L’Énigme du Jour in Français. Called El Enigma del Día in Español. Called Das Rätsel des Tages in Deutsch. Called O Enigma do Dia in Português.
-  - Play: https://oytaub.com/enigme/en/
+- **Small Town Liars** (Daily game for browser and Android): Every day, a group photo and witnesses who may be lying. Find the culprit and share your score. Free, no account. No ads in the browser; on Android, a one-time purchase removes them. Called L’Énigme du Jour in Français. Called El Enigma del Día in Español. Called Das Rätsel des Tages in Deutsch. Called O Enigma do Dia in Português.
+  - Google Play: https://play.google.com/store/apps/details?id=com.oytaub.dailyenigma
+  - Play in the browser: https://oytaub.com/enigme/en/
   - Privacy policy: https://oytaub.com/enigme-du-jour/privacy/
 
 ## Questions and answers
 
 ### Which games and apps are free?
 
-Onira, PigWars and Raft Diner are free and show ads. In Onira and Raft Diner, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription. Small Town Liars is free, with no ads.
+Onira, PigWars and Raft Diner are free and show ads. In Onira and Raft Diner, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription. Small Town Liars is free: the browser version has no ads, and in the Android version a one-time purchase removes them.
 
 ### Do I need an account?
 
@@ -35,7 +36,7 @@ No account is needed for Onira, HydroPulse, Raft Diner or Small Town Liars.
 
 ### Which devices do they run on?
 
-Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android. Raft Diner runs on Android. Small Town Liars plays in a web browser, on a phone or a computer.
+Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android. Raft Diner runs on Android. Small Town Liars plays in a web browser or on Android.
 
 ### Which languages are available?
 
