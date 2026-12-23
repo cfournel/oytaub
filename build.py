@@ -3,15 +3,19 @@
 Pages are generated from the texts below; commit the generated HTML too.
 The Raft Diner privacy policy's source of truth is resto-radeau/docs/PRIVACY_POLICY.md:
 change it there first, then here, in every language.
+The policy of L'Énigme du Jour is in enigme_policy.py.
 The home pages (texts and products) are in portal.py.
 """
 import html, os
 
+import enigme_policy
 import portal
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 UPDATED = {'en': 'December 22, 2026', 'fr': '22 décembre 2026', 'es': '22 de diciembre de 2026',
            'de': '22. Dezember 2026', 'pt': '22 de dezembro de 2026'}
+UPDATED_ENIGME = {'en': 'December 23, 2026', 'fr': '23 décembre 2026', 'es': '23 de diciembre de 2026',
+                  'de': '23. Dezember 2026', 'pt': '23 de dezembro de 2026'}
 CONTACT = 'contact@oytaub.com'
 
 CSS = """
@@ -178,8 +182,8 @@ P['pt'] = dict(
     ])
 
 
-def page(lang, title, body, desc, canonical):
-    alts = ''.join(f'<link rel="alternate" hreflang="{h}" href="https://oytaub.com/raft-diner/privacy/{"" if c == "en" else c + "/"}">\n'
+def page(lang, title, body, desc, canonical, base, icon):
+    alts = ''.join(f'<link rel="alternate" hreflang="{h}" href="https://oytaub.com{base}{"" if c == "en" else c + "/"}">\n'
                    for h, c in [(c, c) for c, _ in LANGS] + [('x-default', 'en')])
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -189,7 +193,7 @@ def page(lang, title, body, desc, canonical):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="https://oytaub.com{canonical}">
-{alts}<link rel="icon" href="/raft-diner/icon.png">
+{alts}<link rel="icon" href="{icon.replace('-128.webp', '.png')}">
 <style>{CSS}</style>
 </head>
 <body><main>
@@ -200,11 +204,11 @@ def page(lang, title, body, desc, canonical):
 '''
 
 
-def policy(lang):
-    d = P[lang]
-    url = '/raft-diner/privacy/' + ('' if lang == 'en' else lang + '/')
-    nav = ' '.join(f'<b>{n}</b>' if c == lang else f'<a href="/raft-diner/privacy/{"" if c == "en" else c + "/"}" hreflang="{c}">{n}</a>' for c, n in LANGS)
-    out = [f'<header><img src="/raft-diner/icon-128.webp" width="64" height="64" alt=""><div><h1>{d["title"]}</h1><div class="muted">{d["updated"]}{UPDATED[lang]}</div></div></header>',
+def policy(lang, texts, base, icon, updated):
+    d = texts[lang]
+    url = base + ('' if lang == 'en' else lang + '/')
+    nav = ' '.join(f'<b>{n}</b>' if c == lang else f'<a href="{base}{"" if c == "en" else c + "/"}" hreflang="{c}">{n}</a>' for c, n in LANGS)
+    out = [f'<header><img src="{icon}" width="64" height="64" alt=""><div><h1>{d["title"]}</h1><div class="muted">{d["updated"]}{updated[lang]}</div></div></header>',
            f'<nav class="langs">{nav}</nav>', '<div class="card">', f'<p>{d["intro"]}</p>']
     for h, paras in d['sections']:
         out.append(f'<h2>{h}</h2>')
@@ -214,7 +218,7 @@ def policy(lang):
             else:
                 out.append(f'<p>{p}</p>')
     out.append('</div>')
-    return url, page(lang, d['title'], '\n'.join(out), d['title'], url)
+    return url, page(lang, d['title'], '\n'.join(out), d['title'], url, base, icon)
 
 
 def write(url, text):
@@ -226,9 +230,10 @@ def write(url, text):
 
 for c, _ in LANGS:
     write(portal.path(c), portal.home(c))
-policies = [policy(c) for c, _ in LANGS]
-for url, text in policies:
+policies = [policy(c, P, '/raft-diner/privacy/', '/raft-diner/icon-128.webp', UPDATED) for c, _ in LANGS]
+enigme = [policy(c, enigme_policy.policies(P, CONTACT), '/enigme-du-jour/privacy/', '/enigme/icon-180.png', UPDATED_ENIGME) for c, _ in LANGS]
+for url, text in policies + enigme:
     write(url, text)
-for name, text in (('sitemap.xml', portal.sitemap({c: url for (c, _), (url, _) in zip(LANGS, policies)})),
+for name, text in (('sitemap.xml', portal.sitemap(*({c: url for (c, _), (url, _) in zip(LANGS, p)} for p in (policies, enigme)))),
                    ('llms.txt', portal.llms()), ('404.html', portal.NOT_FOUND)):
     open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(text)

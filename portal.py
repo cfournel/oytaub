@@ -261,10 +261,10 @@ def structured(lang):
     ]}
 
 
-def sitemap(policies):
-    """policies: {lang: address}. Every address lists its translations."""
+def sitemap(*policies):
+    """policies: {lang: address}, one per app. Every address lists its translations."""
     today, out = datetime.date.today().isoformat(), []
-    for group in ({c: path(c) for c, _ in LANGS}, policies, {c: f'/enigme/{c}/' for c, _ in LANGS}):
+    for group in ({c: path(c) for c, _ in LANGS}, *policies, {c: f'/enigme/{c}/' for c, _ in LANGS}):
         links = ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{u}"/>' for c, u in group.items())
         links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{group["en"]}"/>'
         out += [f'<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod>{links}</url>' for u in group.values()]
