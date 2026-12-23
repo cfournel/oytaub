@@ -232,8 +232,9 @@ for c, _ in LANGS:
     write(portal.path(c), portal.home(c))
 policies = [policy(c, P, '/raft-diner/privacy/', '/raft-diner/icon-128.webp', UPDATED) for c, _ in LANGS]
 enigme = [policy(c, enigme_policy.policies(P, CONTACT), '/enigme-du-jour/privacy/', '/enigme/icon-180.png', UPDATED_ENIGME) for c, _ in LANGS]
-for url, text in policies + enigme:
+delete = [policy(c, enigme_policy.deletions(P, CONTACT), '/enigme-du-jour/delete/', '/enigme/icon-180.png', UPDATED_ENIGME) for c, _ in LANGS]
+for url, text in policies + enigme + delete:
     write(url, text)
-for name, text in (('sitemap.xml', portal.sitemap(*({c: url for (c, _), (url, _) in zip(LANGS, p)} for p in (policies, enigme)))),
+for name, text in (('sitemap.xml', portal.sitemap(*({c: url for (c, _), (url, _) in zip(LANGS, p)} for p in (policies, enigme, delete)))),
                    ('llms.txt', portal.llms()), ('404.html', portal.NOT_FOUND)):
     open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(text)
