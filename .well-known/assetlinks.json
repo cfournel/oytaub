@@ -1,0 +1,15 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.oytaub.dailyenigma",
+   "sha256_cert_fingerprints": [
+    "7D:44:26:88:8D:25:73:AD:72:16:6F:8B:1A:00:9F:82:C0:39:CA:F4:7A:7F:FE:CE:55:31:32:81:D5:D6:9A:67",
+    "99:E7:8C:E4:9D:05:D1:56:45:27:0A:17:05:96:68:4F:57:48:1D:43:59:2C:2E:CA:CB:85:5B:3B:27:75:33:52"
+   ]
+  }
+ }
+]

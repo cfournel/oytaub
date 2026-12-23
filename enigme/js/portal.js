@@ -39,6 +39,8 @@
     review: function () { native(function (n) { n.review(); }); },
     /* Formulaire de choix publicitaires (Europe) : existe-t-il, et le rouvrir. */
     hasConsent: function () { return native(function (n) { return n.hasConsent(); }, false); },
+    /* Code d'ami d'un lien ouvert avec l'app (une seule fois). */
+    joinCode: function () { return native(function (n) { return n.joinCode ? n.joinCode() : ''; }, '') || ''; },
     consent: function () { native(function (n) { n.consent(); }); },
     /* Rappel quotidien : o = {hour: 0-23 ou -1, title, days: {'2026-12-24': 'titre de l'affaire'}} */
     remind: function (o) { native(function (n) { n.remind(JSON.stringify(o)); }); },

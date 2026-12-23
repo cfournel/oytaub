@@ -12,8 +12,8 @@
 
   /* ---- statistiques (avec l'accord du joueur) ---- */
   function track(event, o) { if (Portal.hasStats() && save.stats) Portal.track(event, Object.assign({ level: cur ? cur.n + 1 : 0, language: T.lang }, o)); }
-  function askStats() {
-    var set = function (yes) { return function () { save.stats = yes; store(); Portal.allowStats(!!yes); onClose = null; close(); }; };
+  function askStats(then) {
+    var set = function (yes) { return function () { save.stats = yes; store(); Portal.allowStats(!!yes); onClose = null; close(); if (then) then(); }; };
     panel('<h2>' + U('statsQ') + '</h2><p>' + U('statsT') + '</p><button class="bleu" id="p-ok">' + U('statsYes') + '</button><button class="bleu" id="p-x">' + U('statsNo') + '</button>', set(0));
     $('p-ok').onclick = set(1); $('p-x').onclick = set(0);
   }
@@ -80,7 +80,7 @@
   }
 
   /* ---- écrans ---- */
-  function show(id) { ['accueil', 'jeu', 'fin'].forEach(function (x) { $(x).hidden = x !== id; }); $('b-jours').hidden = false; clearInterval(tick); scrollTo(0, 0); }
+  function show(id) { ['accueil', 'jeu', 'fin', 'amis'].forEach(function (x) { $(x).hidden = x !== id; }); document.querySelector('header').hidden = id === 'amis'; $('b-jours').hidden = false; clearInterval(tick); scrollTo(0, 0); }
   function rule(c) { return cap(U('rule', { K: T.num[c.m] })); }
 
   /* Écran d'accueil : la photo du jour épinglée, la série de la semaine, les autres enquêtes. */
@@ -88,6 +88,8 @@
     cases: '<svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></svg>',
     invite: '<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M19 6v6M16 9h6"/></svg>'
   };
+  ICON.cup = '<svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.500 3.500 5M17 6h3c0 3-1 4.500-3.500 5M12 15v4M8.500 20h7"/></svg>';
+  ICON.back = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'; ICON.next = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
   function home() { open(today(), true); }
   function week() {
     var n = today(), s = '';
@@ -106,8 +108,8 @@
       '<svg class="punaise" viewBox="0 0 34 34" aria-hidden="true"><circle cx="19" cy="20" r="11" fill="rgba(80,40,10,.35)"/><circle cx="17" cy="16" r="11" fill="#c9301f"/><circle cx="13" cy="12" r="3.500" fill="#f08a7c"/></svg></div>' +
       '<div class="txt tableau"><button class="' + (over ? 'bleu' : 'rouge') + '" id="b-go">' + U(over ? 'giveUp' : d ? 'resume' : 'go') + '</button>' +
       '<div class="bloc"><p class="serie"><b>' + (k > 1 ? U('shStreak', { n: k }) : U(k ? 'wk1' : over ? 'next' : 'wk0')) + '</b><span>' + U(over ? 'wkOk' : 'wkEnd') + '</span></p><div class="semaine" aria-hidden="true">' + week() + '</div></div>' +
-      '<div class="tuiles"><button class="blanc" id="b-cas">' + ICON.cases + '<span>' + U('cases') + '</span></button><button class="blanc" id="b-inv">' + ICON.invite + '<span>' + U('inviteS') + '</span></button></div></div>';
-    $('b-cas').onclick = days;
+      amiTile() + '<div class="tuiles"><button class="blanc" id="b-cas">' + ICON.cases + '<span>' + U('cases') + '</span></button><button class="blanc" id="b-inv">' + ICON.invite + '<span>' + U('inviteS') + '</span></button></div></div>';
+    $('b-cas').onclick = days; if ($('b-ami')) { $('b-ami').onclick = friends; if (Fr.ready()) sync().catch(function () { }); }
   }
 
   /* `hub` : rester sur l'accueil même si l'enquête du jour est finie. */
@@ -238,6 +240,7 @@
   var lastAd = 0;
   function finish() {
     var d = day(cur.n), c = cur.sol.c, first = Object.keys(save.days).filter(done).length < 2;
+    sync(true).catch(function () { });
     Portal.gameplayStop(); if (d.done === 1) Portal.happytime(); clearInterval(tick); remind();
     track('level_end', { success: d.done === 1 ? 1 : 0, errors: d.err.length, hints: d.hints.length, extra_try: d.extra ? 1 : 0, seconds: d.t, same_day: d.live ? 1 : 0, streak: streak() });
     if (!app || Portal.noAds || first || Date.now() - lastAd < 12e4) return end(true);
@@ -297,7 +300,8 @@
     if (fresh) after(won.length);
   }
   function share() { send(this, shareText() + link(), 'share', 'copied', 'score'); }
-  function invite() { sound('clic'); send(this, U('inviteT', { t: U('title') }) + link(), 'invite', 'invited', 'invite'); }
+  /* Avec un classement, l'invitation porte mon code d'ami. */
+  function invite() { sound('clic'); send(this, Fr.on && Fr.ready() ? U('shareA', { t: U('title'), c: save.ami.code }) + '\nhttps://oytaub.com/enigme/amis/?c=' + save.ami.code : U('inviteT', { t: U('title') }) + link(), 'invite', 'invited', 'invite'); }
   /* Feuille de partage du téléphone, sinon copie ; si la copie est refusée, le texte est affiché et sélectionné. */
   function send(b, t, label, copied, type) {
     var was = b.innerHTML, copy = function () {
@@ -311,6 +315,136 @@
     if (app) Portal.share(t, U(label));
     else if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: t }).catch(function (e) { if (e.name !== 'AbortError') copy(); });
     else copy();
+  }
+
+  /* ---- classement entre amis (friends.js) ---- */
+  var Fr = window.Friends, weekly = false, FACES = Object.keys(S.CAST).map(function (id, i) {
+    return Object.assign({ id: id, hat: ['', 'bonnet', '', 'casquette', '', 'beret', 'beret'][i % 7], glasses: i % 4 === 1 ? 1 : 0, scarf: i % 5 === 2 ? 1 : 0, coat: ['rouge', 'bleu', 'jaune', 'vert'][i % 4], item: '' }, S.CAST[id]);
+  });
+  function face(i) { return A.portrait(FACES[i] || FACES[0], i); }
+  function clock(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  /* Résultats des 8 derniers jours joués le jour même : [temps, indices, erreurs, 1 résolue ou 2 ratée]. */
+  function mine() {
+    var r = {}, n = today();
+    for (var k = Math.max(0, n - 7); k <= n; k++) { var d = save.days[k]; if (d && d.done && d.live) r[k] = [Math.min(d.t, 999999), Math.min(d.hints.length, 9), Math.min(d.err.length, 9), d.done]; }
+    return r;
+  }
+  function points(x) { return x[0] + 30 * x[1] + 60 * x[2]; }
+  function players() { return [{ me: 1, name: U('you'), face: save.ami.face, r: mine() }].concat(save.ami.list || []); }
+  /* Les joueurs d'un jour, du plus rapide au plus lent, puis ceux qui ont raté, puis ceux qui n'ont pas joué. */
+  function ranking(n) {
+    var l = players().map(function (p) { var x = p.r[n]; return { p: p, x: x, s: !x ? 2e7 : x[3] === 1 ? points(x) : 1e7 }; });
+    l.sort(function (a, b) { return a.s - b.s; });
+    l.forEach(function (e, i) { e.k = e.s >= 1e7 ? 0 : i && l[i - 1].s === e.s ? l[i - 1].k : i + 1; });
+    return l;
+  }
+  function weekRank() {
+    var n = today(), from = Math.max(0, n - (dateOf(n).getDay() + 6) % 7), l = players().map(function (p) { return { p: p, s: 0, c: 0 }; });
+    for (var k = from; k <= n; k++) { var day1 = ranking(k); l.forEach(function (e) { var x = e.p.r[k]; if (x && x[3] === 1) e.c++; }); if (k < n) day1.forEach(function (e) { if (e.k === 1) l.forEach(function (w) { if (w.p === e.p || (w.p.me && e.p.me) || (w.p.uid && w.p.uid === e.p.uid)) w.s++; }); }); }
+    l.sort(function (a, b) { return b.s - a.s || b.c - a.c; });
+    l.forEach(function (e, i) { e.k = i && l[i - 1].s === e.s && l[i - 1].c === e.c ? l[i - 1].k : i + 1; });
+    return l;
+  }
+  function amiTile() {
+    if (!Fr.on) return '';
+    var a = U('amTile'), b = U('amSub');
+    if (Fr.ready()) {
+      var l = ranking(today()), i = l.findIndex(function (e) { return e.p.me; }), ran = l.filter(function (e) { return e.x; }).length;
+      if (l.length < 2) b = U('amAlone');
+      else if (l[i].k) { a = l[i].k === 1 ? U('amFirst') : U('amPos', { k: l[i].k, n: l.length }); b = l[i].k === 1 ? U('amWait', { k: ran, n: l.length }) : U('amGap', { d: clock(l[i].s - l[0].s), a: l[0].p.name }); }
+      else b = U('amWait', { k: ran, n: l.length });
+    }
+    return '<button class="blanc ami" id="b-ami"><i>' + ICON.cup + '</i><span><b>' + a + '</b><small>' + b + '</small></span>' + ICON.next + '</button>';
+  }
+  /* Envoie mes temps et relit ceux des amis, puis redessine ce qui est affiché. */
+  function sync(fresh) {
+    if (!Fr.on || !Fr.ready()) return Promise.resolve();
+    return Fr.push(mine()).then(function () { return Fr.load(fresh); }).then(function () {
+      if (!$('amis').hidden) return board2();
+      var b = $('b-ami'); if (b && !$('accueil').hidden) { b.outerHTML = amiTile(); $('b-ami').onclick = friends; }
+    });
+  }
+  function friends() {
+    sound('clic');
+    if (!Fr.ready()) return profile(function () { friends(); });
+    show('amis'); weekly = false; board2();
+    sync(true).catch(function () { var p = $('a-net'); if (p) p.hidden = false; });
+  }
+  function board2() {
+    var l = weekly ? weekRank() : ranking(today());
+    $('amis').innerHTML = '<div class="tete2"><button class="ic" id="a-back" aria-label="' + U('home') + '">' + ICON.back + '</button><h2 class="plaque">' + U('am') + '</h2><button class="ic" id="a-me" aria-label="' + U('me') + '"><span>' + face(save.ami.face) + '</span></button></div>' +
+      '<div class="onglets"><button id="a-day" aria-pressed="' + !weekly + '">' + U('today') + '</button><button id="a-week" aria-pressed="' + weekly + '">' + U('week') + '</button></div>' +
+      '<ol class="bloc rangs">' + l.map(function (e) {
+        var x = e.x, sub, val = '';
+        if (weekly) { sub = U('solved', { n: e.c }); val = U('pt', { n: e.s }); }
+        else if (!x) sub = U('notYet');
+        else if (x[3] === 2) { sub = U('fled'); val = U('lost'); }
+        else {
+          sub = [x[1] ? U(x[1] === 1 ? 'hint1' : 'hints', { n: x[1] }) : '', x[2] ? U(x[2] === 1 ? 'err1' : 'errs', { n: x[2] }) : ''].filter(Boolean).join(', ');
+          sub = sub ? sub + ', + ' + clock(points(x) - x[0]) : U('win0'); val = clock(e.s);
+        }
+        return '<li class="rang2' + (e.p.me ? ' moi' : '') + (e.k ? '' : ' hors') + (e.k === 1 && (!weekly || e.s) ? ' un' : '') + '"><b class="n">' + (e.k || '') + '</b><span class="pt">' + face(e.p.face) + '</span><p><b>' + e.p.name + '</b><small>' + sub + '</small></p><b class="t">' + val + '</b></li>';
+      }).join('') + '</ol><p id="a-net" class="p" hidden>' + U('net') + '</p>' +
+      '<button class="rouge" id="a-inv">' + U('invite') + '</button><button class="blanc" id="a-code">' + U('code') + '</button><p class="note">' + U('amFoot') + '</p>';
+    $('a-back').onclick = home; $('a-me').onclick = manage; $('a-inv').onclick = invite; $('a-code').onclick = function () { askCode(); };
+    $('a-day').onclick = function () { weekly = false; board2(); }; $('a-week').onclick = function () { weekly = true; board2(); };
+  }
+  /* Bouton d'un panneau qui attend le réseau. */
+  function busy(b, job) { b.disabled = true; job().catch(function () { if (!b.isConnected) return; b.disabled = false; var e = $('p-net'); e.textContent = U('net'); e.hidden = false; }); }
+  function form(html, button, name, i, act) {
+    panel(html + '<label class="regl"><b>' + U('pseudo') + '</b><input id="p-name" maxlength="16" autocomplete="off" value="' + name + '"></label><div class="regl"><b>' + U('face') + '</b><div class="visages">' +
+      FACES.map(function (_, k) { return '<button data-i="' + k + '" aria-label="' + (k + 1) + '" aria-pressed="' + (k === i) + '">' + face(k) + '</button>'; }).join('') + '</div></div><p id="p-net" class="p" hidden></p><button class="rouge" id="p-ok">' + button + '</button><p class="note">' + U('amPriv') + '</p>' + act.more + '<button class="gris" id="p-x">' + U('close') + '</button>');
+    var ok = $('p-ok'), input = $('p-name'), check = function () { ok.disabled = !Fr.clean(input.value); };
+    check(); input.oninput = check;
+    $('panneau').querySelectorAll('.visages button').forEach(function (b) { b.onclick = function () { i = +b.dataset.i; $('panneau').querySelectorAll('.visages button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }; });
+    $('p-x').onclick = close;
+    ok.onclick = function () { busy(ok, function () { return act.go(Fr.clean(input.value), i); }); };
+  }
+  function profile(then) {
+    form('<h2>' + U('amTile') + '</h2><p>' + U('invS') + '</p>', U('create'), '', Math.floor(Math.random() * FACES.length), {
+      more: '<button class="gris" id="p-code">' + U('code') + '</button>',
+      go: function (n, i) { return Fr.profile(n, i, mine()).then(function () { track('friends_create'); close(); then(); }); }
+    });
+    $('p-code').onclick = function () { askCode(); };
+  }
+  function askCode() {
+    panel('<h2>' + U('codeT') + '</h2><input id="p-name" class="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + U('codeT') + '"><p id="p-net" class="p" hidden></p><button class="rouge" id="p-ok">' + U('okB') + '</button><button class="gris" id="p-x">' + U('close') + '</button>');
+    $('p-x').onclick = close; $('p-name').focus();
+    $('p-ok').onclick = function () { var b = this; busy(b, function () { return join($('p-name').value, b); }); };
+  }
+  /* Une invitation : par le lien, par l'app ou par le code tapé. */
+  function join(code, b) {
+    code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (Fr.ready() && code === save.ami.code) { close(); friends(); return Promise.resolve(); }
+    return (code.length === 8 ? Fr.who(code) : Promise.resolve(null)).then(function (w) {
+      if (!w) { if (!b) return; b.disabled = false; $('p-net').textContent = U('codeBad'); $('p-net').hidden = false; return; }
+      var done = function () { return Fr.accept(code, w.uid).then(function () { track('friends_join'); close(); friends(); }); };
+      var top = '<div class="fiche">' + face(w.face) + '<div><h2>' + U('invT', { a: w.name }) + '</h2></div></div><p>' + U('invS') + ' ' + U('invS2') + '</p>';
+      var other = !app && /Android/.test(navigator.userAgent) ? '<p class="note">' + U('hasApp', { c: code }) + ' <a href="' + STORE.split('&')[0] + '">Google Play</a></p>' : '';
+      if (!Fr.ready()) return form(top, U('accept'), '', Math.floor(Math.random() * FACES.length), { more: other, go: function (n, i) { return (Fr.ready() ? Promise.resolve() : Fr.profile(n, i, mine())).then(done); } });
+      panel(top + '<p id="p-net" class="p" hidden></p><button class="rouge" id="p-ok">' + U('accept') + '</button><button class="gris" id="p-x">' + U('close') + '</button>');
+      $('p-x').onclick = close; $('p-ok').onclick = function () { busy(this, done); };
+    });
+  }
+  function manage() {
+    form('<h2>' + U('me') + '</h2>', U('save1'), save.ami.name, save.ami.face, {
+      more: (save.ami.list || []).map(function (p, i) { return '<div class="amiL"><span class="pt">' + face(p.face) + '</span><b>' + p.name + '</b><button class="gris" data-r="' + i + '" aria-label="' + U('remove') + ' ' + p.name + '">' + U('remove') + '</button></div>'; }).join('') + '<p class="note">' + U('report') + '</p><button class="gris" id="p-out">' + U('leave') + '</button>',
+      go: function (n, i) { return Fr.profile(n, i).then(function () { close(); board2(); }); }
+    });
+    $('panneau').querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { busy(b, function () { return Fr.remove(save.ami.list[+b.dataset.r].uid).then(function () { board2(); manage(); }); }); }; });
+    $('p-out').onclick = function () {
+      panel('<h2>' + U('leave') + '</h2><p>' + U('leaveT') + '</p><p id="p-net" class="p" hidden></p><button class="rouge" id="p-ok">' + U('leaveB') + '</button><button class="gris" id="p-x">' + U('close') + '</button>');
+      $('p-x').onclick = close; $('p-ok').onclick = function () { busy(this, function () { return Fr.leave().then(function () { close(); home(); }); }); };
+    };
+  }
+  /* Code d'une invitation ouverte par le lien (site) ou donnée par l'app, une seule fois. */
+  function invited() {
+    if (!Fr.on) return false;
+    var c = Portal.joinCode(), m = /[?&]c=([A-Za-z0-9]{8})\b/.exec(location.search);
+    if (!c && m) { c = m[1]; history.replaceState(null, '', location.pathname.replace(/amis\/$/, '')); }
+    if (!c) return false;
+    join(c).catch(function () { panel('<h2>' + U('amTile') + '</h2><p>' + U('net') + '</p><button class="rouge" id="p-ok">' + U('okB') + '</button><button class="gris" id="p-x">' + U('close') + '</button>'); $('p-x').onclick = close; $('p-ok').onclick = function () { close(); join(c); }; });
+    return true;
   }
 
   function days() {
@@ -344,7 +478,7 @@
     } else if (Portal.hasStats()) h += '<p class="liens">' + policy + '</p>';
     panel(h + '<button class="rouge" id="p-x">' + U('close') + '</button>'); $('panneau').dataset.p = 'reglages';
     $('p-x').onclick = close;
-    $('r-lang').onchange = function () { var l = this.value; setLang(l).then(function () { save.lang = l; store(); remind(); if (window.ENIGME_LANG) { window.ENIGME_LANG = l; history.replaceState(null, '', new URL(SITE).pathname + l + '/'); } clearInterval(tick); open(cur.n, !$('accueil').hidden); settings(); }); };
+    $('r-lang').onchange = function () { var l = this.value; setLang(l).then(function () { save.lang = l; store(); remind(); if (window.ENIGME_LANG) { window.ENIGME_LANG = l; history.replaceState(null, '', new URL(SITE).pathname + l + '/'); } clearInterval(tick); open(cur.n, !$('accueil').hidden || !$('amis').hidden); settings(); }); };
     $('r-inv').onclick = invite;
     $('r-son').onclick = function () { save.muet = save.muet ? 0 : 1; store(); this.textContent = U(save.muet ? 'son1' : 'son0'); sound('clic'); };
     if ($('r-stat')) $('r-stat').onclick = function () { save.stats = save.stats ? 0 : 1; store(); Portal.allowStats(!!save.stats); this.textContent = U(save.stats ? 'statsOn' : 'statsOff'); };
@@ -386,14 +520,14 @@
     remind();
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (T) wake(); });
-  Portal.onResume = function () { if (T) wake(); };
+  Portal.onResume = function () { if (T) { wake(); if ($('voile').hidden && $('jeu').hidden) invited(); } };
   Portal.onShop = function () { if (inSettings()) settings(); if (cur && !$('jeu').hidden) paint(); };
   Portal.onBought = function (r) { track('remove_ads_result', { result: r }); var m = { pending: 'pending', error: 'buyErr' }[r]; if (m && inSettings()) settings(m); };
   /* Touche retour d'Android : vrai si le jeu s'en est servi. */
   Portal.back = function () {
     if (!$('voile').hidden) { close(); return true; }
     if (!$('jeu').hidden) { store(); open(cur.n); return true; }
-    if (cur && (cur.n !== today() || !$('fin').hidden)) { home(); return true; }
+    if (cur && (cur.n !== today() || !$('fin').hidden || !$('amis').hidden)) { home(); return true; }
     return false;
   };
   Portal.init().then(function () {
@@ -403,11 +537,12 @@
       var o = save.days; save.days = {}; save.v = 2;
       Object.keys(o).forEach(function (k) { if (k >= 6) save.days[k - 6] = o[k]; });
     }
+    save.ami = save.ami || {}; Fr.use(save.ami, store);
     return setLang(window.ENIGME_LANG || save.lang || guess()).catch(function () { return setLang('fr'); });
   }).then(function () { open(Math.max(0, today()), true); remind(); if (app) Portal.askShop();
-    if (!Portal.hasStats()) return;
+    if (!Portal.hasStats()) return invited();
     if (save.stats === undefined && !Portal.mustAsk()) { save.stats = 1; store(); }
-    Portal.allowStats(!!save.stats); if (save.stats === undefined) askStats();
+    Portal.allowStats(!!save.stats); if (save.stats === undefined) askStats(invited); else invited();
   });
   window.__enigme = { open: open, today: today, load: load, setLang: setLang, get T() { return T; }, get cur() { return cur; }, get save() { return save; } };
 })();

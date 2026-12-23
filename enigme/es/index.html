@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://oytaub.com/assets/og-enigme-es.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "El Enigma del Día", "url": "https://oytaub.com/enigme/es/", "description": "Juego de detectives gratis: cada día, una foto de grupo y testigos que a veces mienten. Encuentra al culpable y comparte tu puntuación. Sin cuenta.", "inLanguage": "es", "applicationCategory": "GameApplication", "operatingSystem": "Web browser", "isAccessibleForFree": true, "image": "https://oytaub.com/assets/og-enigme-es.jpg", "publisher": {"@type": "Organization", "@id": "https://oytaub.com/#oytaub", "name": "Oytaub", "url": "https://oytaub.com/"}}</script>
-<script>window.ENIGME_SITE='https://oytaub.com/enigme/';window.ENIGME_GA='G-6RGG99V77Q';window.ENIGME_V='?v=bb09c91a';window.ENIGME_LANG='es'</script>
+<script>window.ENIGME_SITE='https://oytaub.com/enigme/';window.ENIGME_GA='G-6RGG99V77Q';window.ENIGME_V='?v=cdef07ed';window.ENIGME_LANG='es'</script>
 <style>
 @font-face{font-family:Plaque;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');font-weight:700}
 @font-face{font-family:Texte;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2');font-weight:500}
@@ -64,6 +64,19 @@ header nav{display:flex;gap:6px}
 .serie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}.serie span{color:var(--gris);font-size:15px}
 .semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:14px;color:var(--gris)}
 .semaine svg{display:block;width:34px;max-width:100%;margin:4px auto 0}.semaine path{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ami{display:grid;grid-template-columns:44px 1fr 22px;gap:12px;align-items:center;text-align:left;padding:10px 12px}.ami i{width:44px;height:44px;border-radius:8px;background:var(--bleu);color:#fff;display:grid;place-items:center}
+.ami b{display:block}.ami small{display:block;font-weight:500;font-size:15px;color:var(--gris)}.ami svg,.tete2 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+/* amis */
+#amis{display:grid;gap:14px;max-width:560px;margin:auto}
+.tete2{display:flex;align-items:center;justify-content:space-between;gap:8px}.tete2 .plaque{font-size:23px;margin:0}.tete2 #a-me{overflow:hidden}.tete2 #a-me svg{width:44px;height:44px;stroke:none;display:block}
+.onglets{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:10px;background:var(--mur2)}.onglets button[aria-pressed=true]{background:#fff}
+.rangs{padding:10px;gap:4px}.rang2{display:grid;grid-template-columns:26px 48px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:10px}
+.rang2 .pt{width:48px;height:48px}.rang2 p b{font-size:18px;overflow-wrap:anywhere}.rang2 small{display:block;font-size:14px;line-height:1.25;color:var(--gris)}.rang2 .n,.rang2 .t{font:700 26px/1 Plaque,sans-serif;font-variant-numeric:tabular-nums;text-align:center}
+.rang2.un .n,.rang2.un .t{color:var(--vert)}.rang2.moi{background:var(--bleu);color:#fff}.rang2.moi .n,.rang2.moi .t{color:#fff}.rang2.moi small{color:#cfdcf4}.rang2.hors .pt{opacity:.55}.rang2.hors .t{font-size:20px}
+#a-inv{font-size:20px;padding:15px}.note{font-size:15px;color:var(--gris)}#amis .note{color:#5b3508;text-align:center}p.p{color:var(--rouge);font-weight:700}
+input{font:700 19px/1.2 Texte,system-ui,sans-serif;color:inherit;background:#f1edf5;border:0;border-radius:8px;padding:13px;width:100%}.code{text-transform:uppercase;letter-spacing:.12em;text-align:center;font-size:24px}
+.visages{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.visages button{padding:0;overflow:hidden}.visages svg{display:block;width:100%}.visages [aria-pressed=true]{box-shadow:0 0 0 4px var(--rouge)}
+.amiL{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center}.amiL .pt{width:44px;height:44px}.note a{color:var(--bleu)}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tuiles button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:8px}
 .tuiles svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 
@@ -169,16 +182,18 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
  <section id="accueil" hidden></section>
  <section id="jeu" hidden></section>
  <section id="fin" hidden></section>
+ <section id="amis" hidden></section>
 <footer class="pied"><a href="https://play.google.com/store/apps/details?id=com.oytaub.dailyenigma">Google Play</a> <a href="/es/">Un juego de Oytaub</a> <a href="mailto:contact@oytaub.com">Escríbenos</a></footer>
 <noscript><p>Juego de detectives gratis: cada día, una foto de grupo y testigos que a veces mienten. Encuentra al culpable y comparte tu puntuación. Sin cuenta.</p><p>El Enigma del Día necesita JavaScript para funcionar.</p></noscript>
 </main>
 <div id="voile" hidden><div id="panneau" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-<script src="js/portal.js?v=bb09c91a"></script>
-<script src="js/logic.js?v=bb09c91a"></script>
-<script src="js/i18n.js?v=bb09c91a"></script>
-<script src="js/stories.js?v=bb09c91a"></script>
-<script src="js/puzzles.js?v=bb09c91a"></script>
-<script src="js/art.js?v=bb09c91a"></script>
-<script src="js/game.js?v=bb09c91a"></script>
+<script src="js/portal.js?v=cdef07ed"></script>
+<script src="js/logic.js?v=cdef07ed"></script>
+<script src="js/i18n.js?v=cdef07ed"></script>
+<script src="js/stories.js?v=cdef07ed"></script>
+<script src="js/puzzles.js?v=cdef07ed"></script>
+<script src="js/art.js?v=cdef07ed"></script>
+<script src="js/friends.js?v=cdef07ed"></script>
+<script src="js/game.js?v=cdef07ed"></script>
 </body>
 </html>
