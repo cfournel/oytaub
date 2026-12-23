@@ -90,7 +90,9 @@
   };
   ICON.cup = '<svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.500 3.500 5M17 6h3c0 3-1 4.500-3.500 5M12 15v4M8.500 20h7"/></svg>';
   ICON.back = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'; ICON.next = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-  function home() { open(today(), true); }
+  function home() { open(today(), true); late(); }
+  /* Une invitation reçue pendant une enquête attend le retour à l'accueil. */
+  function late() { if ($('voile').hidden) invited(); }
   function week() {
     var n = today(), s = '';
     for (var i = 0, k = Math.max(0, n - 3); i < 7; i++, k++) {
@@ -526,7 +528,7 @@
   /* Touche retour d'Android : vrai si le jeu s'en est servi. */
   Portal.back = function () {
     if (!$('voile').hidden) { close(); return true; }
-    if (!$('jeu').hidden) { store(); open(cur.n); return true; }
+    if (!$('jeu').hidden) { store(); open(cur.n); late(); return true; }
     if (cur && (cur.n !== today() || !$('fin').hidden || !$('amis').hidden)) { home(); return true; }
     return false;
   };
