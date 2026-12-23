@@ -1,4 +1,4 @@
-"""Privacy policy of L'Énigme du Jour, the Android app (com.oytaub.enigmedujour), in 5 languages.
+"""Privacy policy of L'Énigme du Jour, the Android app (com.oytaub.dailyenigma), in 5 languages.
 
 The advertising section is Raft Diner's, word for word: both apps use the same AdMob settings.
 """
