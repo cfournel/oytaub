@@ -21,6 +21,7 @@
   - Privacy policy: https://oytaub.com/raft-diner/privacy/
 - **Small Town Liars** (Daily game for browser): Every day, a group photo and witnesses who may be lying. Find the culprit and share your score. Free, no ads, no account. A new case every day at midnight. Called L’Énigme du Jour in Français. Called El Enigma del Día in Español. Called Das Rätsel des Tages in Deutsch. Called O Enigma do Dia in Português.
   - Play: https://oytaub.com/enigme/en/
+  - Privacy policy: https://oytaub.com/enigme-du-jour/privacy/
 
 ## Questions and answers
 
