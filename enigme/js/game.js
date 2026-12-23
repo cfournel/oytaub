@@ -8,6 +8,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var save = { v: 2, days: {}, vu: 0, muet: 0 }, cur = null, sel = -1, tick = 0;
 
+  /* ---- statistiques (avec l'accord du joueur) ---- */
+  function track(event, o) { if (Portal.hasStats() && save.stats) Portal.track(event, Object.assign({ level: cur ? cur.n + 1 : 0, language: T.lang }, o)); }
+  function askStats() {
+    var set = function (yes) { return function () { save.stats = yes; store(); Portal.allowStats(!!yes); onClose = null; close(); }; };
+    panel('<h2>' + U('statsQ') + '</h2><p>' + U('statsT') + '</p><button class="bleu" id="p-ok">' + U('statsYes') + '</button><button class="bleu" id="p-x">' + U('statsNo') + '</button>', set(0));
+    $('p-ok').onclick = set(1); $('p-x').onclick = set(0);
+  }
+
   /* ---- jours ---- */
   function today() {
     var d = new Date();
@@ -88,6 +96,7 @@
   }
 
   function play() {
+    if (!save.days[cur.n]) track('level_start');
     var d = day(cur.n); store(); show('jeu'); Portal.gameplayStart();
     $('jeu').innerHTML = '<div class="gauche"><div class="tete"><h2>' + cur.title + '</h2><p>' + cur.intro + '</p></div><div class="cadre" id="photo">' + A.photo(cur.sus, cur.bg, cur.season) + '</div>' +
       '<div class="barre"><button class="blanc" id="b-ind"></button><button class="rouge" id="b-acc"></button></div></div>' +
@@ -189,16 +198,18 @@
       reward().then(function (ok) { if (ok) { d.extra = 1; store(); onClose = null; close(); paint(); } else failed(this); }.bind(this));
     };
   }
-  function failed(b) { b.disabled = true; b.textContent = U('noVideo'); setTimeout(function () { if (b.isConnected) { b.disabled = false; b.textContent = U('againB'); } }, 3000); }
-  function reward() { return Portal.noAds ? Promise.resolve(true) : Portal.requestAd('rewarded'); }
+  function failed(b) { if (Portal.skipped) return; b.disabled = true; b.textContent = U('noVideo'); setTimeout(function () { if (b.isConnected) { b.disabled = false; b.textContent = U('againB'); } }, 3000); }
+  function reward() { return Portal.noAds ? Promise.resolve(true) : ad('rewarded'); }
+  function ad(type) { return Portal.requestAd(type).then(function (ok) { track('ad_break', { ad_type: type, shown: ok ? 1 : 0 }); return ok; }); }
 
   /* Fin d'une enquête. App : une publicité entre le verdict et la solution, jamais à la toute première. */
   var lastAd = 0;
   function finish() {
     var d = day(cur.n), c = cur.sol.c, first = Object.keys(save.days).filter(done).length < 2;
     Portal.gameplayStop(); if (d.done === 1) Portal.happytime(); clearInterval(tick); remind();
+    track('level_end', { success: d.done === 1 ? 1 : 0, errors: d.err.length, hints: d.hints.length, extra_try: d.extra ? 1 : 0, seconds: d.t, same_day: d.live ? 1 : 0, streak: streak() });
     if (!app || Portal.noAds || first || Date.now() - lastAd < 12e4) return end(true);
-    var shown = false, go = function () { if (shown) return; shown = true; lastAd = Date.now(); Portal.requestAd('midgame').then(function () { end(true); }); };
+    var shown = false, go = function () { if (shown) return; shown = true; lastAd = Date.now(); ad('midgame').then(function () { end(true); }); };
     panel('<div class="fiche">' + A.portrait(cur.sus[c], c) + '<div><span class="cachet' + (d.done === 1 ? ' ok' : '') + '">' + rank(d) + '</span></div></div><button class="rouge" id="p-x">' + U('sol') + '</button>', go);
     $('p-x').onclick = close;
   }
@@ -208,7 +219,7 @@
     var d = day(cur.n), b = $('b-ind');
     if (d.hints.length < HINTS || Portal.noAds) return giveHint();
     b.disabled = true;
-    reward().then(function (ok) { if (ok) return giveHint(); b.textContent = U('noVideo'); setTimeout(function () { if (b.isConnected) paint(); }, 3000); });
+    reward().then(function (ok) { if (ok) return giveHint(); if (Portal.skipped) return paint(); b.textContent = U('noVideo'); setTimeout(function () { if (b.isConnected) paint(); }, 3000); });
   }
   function giveHint() {
     var d = day(cur.n), free = cur.sus.map(function (_, i) { return i; }).filter(function (i) { return d.hints.indexOf(i) < 0; });
@@ -258,6 +269,7 @@
       var ko = function () { var r = document.createRange(); r.selectNodeContents($('score')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); said(U('select')); };
       try { navigator.clipboard.writeText(t).then(function () { said(U('copied')); }, ko); } catch (e) { ko(); }
     };
+    track('share', { content_type: 'score', item_id: 'case', method: app ? 'android' : 'web' });
     if (app) Portal.share(t, U('share'));
     else if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text: t }).catch(function (e) { if (e.name !== 'AbortError') copy(); });
     else copy();
@@ -282,22 +294,24 @@
   /* ---- réglages ---- */
   function hour(h) { return new Date(2026, 0, 1, h).toLocaleTimeString(T.locale, { hour: 'numeric', minute: '2-digit' }); }
   function settings(msg) {
+    var policy = '<a href="' + PRIVACY + (T.lang === 'en' ? '' : T.lang + '/') + '">' + U('privacy') + '</a>';
     var h = '<h2>' + U('reglages') + '</h2><label class="regl"><b>' + U('lang') + '</b><select id="r-lang">' + I.LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === T.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' +
-      '<button class="gris" id="r-son">' + U(save.muet ? 'son1' : 'son0') + '</button>';
+      '<button class="gris" id="r-son">' + U(save.muet ? 'son1' : 'son0') + '</button>' + (Portal.hasStats() ? '<button class="gris" id="r-stat">' + U(save.stats ? 'statsOn' : 'statsOff') + '</button>' : '');
     if (app) {
       h += '<div class="regl"><label for="r-rap"><b>' + U('remind') + '</b></label><select id="r-rap"><option value="-1">' + U('remindOff') + '</option>';
       for (var i = 6; i <= 22; i++) h += '<option value="' + i + '"' + (save.rappel === i ? ' selected' : '') + '>' + hour(i) + '</option>';
       h += '</select><p>' + (msg === 'rappel' ? '<strong class="p">' + U('remindNo') + '</strong>' : U('remindT')) + '</p></div>' +
         '<div class="regl"><b>' + U('ads') + '</b>' + (Portal.noAds ? '<p>' + U('owned') + '</p>' : '<p>' + (msg && msg !== 'rappel' ? '<strong>' + U(msg) + '</strong>' : U('adsT')) + '</p>' + (Portal.price ? '<button class="bleu" id="r-achat">' + U('buy', { p: Portal.price }) + '</button>' : '<p>' + U('noPrice') + '</p>')) + '</div>' +
-        '<p class="liens">' + (Portal.hasConsent() ? '<button id="r-cons">' + U('consent') + '</button>' : '') + '<a href="' + PRIVACY + (T.lang === 'en' ? '' : T.lang + '/') + '">' + U('privacy') + '</a></p>';
-    }
+        '<p class="liens">' + (Portal.hasConsent() ? '<button id="r-cons">' + U('consent') + '</button>' : '') + policy + '</p>';
+    } else if (Portal.hasStats()) h += '<p class="liens">' + policy + '</p>';
     panel(h + '<button class="rouge" id="p-x">' + U('close') + '</button>'); $('panneau').dataset.p = 'reglages';
     $('p-x').onclick = close;
     $('r-lang').onchange = function () { var l = this.value; setLang(l).then(function () { save.lang = l; store(); remind(); if (window.ENIGME_LANG) { window.ENIGME_LANG = l; history.replaceState(null, '', new URL(SITE).pathname + l + '/'); } clearInterval(tick); open(cur.n); settings(); }); };
     $('r-son').onclick = function () { save.muet = save.muet ? 0 : 1; store(); this.textContent = U(save.muet ? 'son1' : 'son0'); sound('clic'); };
+    if ($('r-stat')) $('r-stat').onclick = function () { save.stats = save.stats ? 0 : 1; store(); Portal.allowStats(!!save.stats); this.textContent = U(save.stats ? 'statsOn' : 'statsOff'); };
     if (!app) return;
     $('r-rap').onchange = function () { setReminder(+this.value).then(function (ok) { settings(ok ? '' : 'rappel'); }); };
-    if ($('r-achat')) $('r-achat').onclick = function () { Portal.buy(); };
+    if ($('r-achat')) $('r-achat').onclick = function () { track('remove_ads_tap'); Portal.buy(); };
     if ($('r-cons')) $('r-cons').onclick = function () { Portal.consent(); };
   }
   function inSettings() { return !$('voile').hidden && $('r-lang'); }
@@ -311,8 +325,8 @@
     Portal.remind(o);
   }
   function setReminder(h) {
-    if (h < 0) { save.rappel = -1; store(); remind(); return Promise.resolve(true); }
-    return Portal.askNotify().then(function (ok) { save.rappel = ok ? h : -1; store(); remind(); return ok; });
+    if (h < 0) { save.rappel = -1; store(); remind(); track('reminder', { hour: -1 }); return Promise.resolve(true); }
+    return Portal.askNotify().then(function (ok) { save.rappel = ok ? h : -1; store(); remind(); track('reminder', { hour: save.rappel }); return ok; });
   }
   /* Après une enquête (app) : proposer le rappel une fois, puis parfois la fenêtre d'avis de Google. */
   function after(won) {
@@ -321,7 +335,7 @@
       panel('<h2>' + U('remindAsk') + '</h2><p>' + U('remindT') + '</p><button class="rouge" id="p-ok">' + U('remindYes', { h: hour(9) }) + '</button><button class="gris" id="p-x">' + U('later') + '</button>', function () { if (save.rappel === undefined) { save.rappel = -1; store(); } });
       $('p-x').onclick = close;
       $('p-ok').onclick = function () { save.rappel = 9; close(); setReminder(9).then(function (ok) { if (!ok) settings('rappel'); }); };
-    } else if (day(cur.n).done === 1 && won >= 4 && won - (save.avis || -20) >= 20) { save.avis = won; store(); Portal.review(); }
+    } else if (day(cur.n).done === 1 && won >= 4 && won - (save.avis || -20) >= 20) { save.avis = won; store(); track('review_prompt'); Portal.review(); }
   }
 
   $('b-aide').onclick = help; $('b-jours').onclick = days; $('b-regl').onclick = function () { settings(); };
@@ -334,7 +348,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) store(); else if (T) wake(); });
   Portal.onResume = function () { if (T) wake(); };
   Portal.onShop = function () { if (inSettings()) settings(); if (cur && !$('jeu').hidden) paint(); };
-  Portal.onBought = function (r) { var m = { pending: 'pending', error: 'buyErr' }[r]; if (m && inSettings()) settings(m); };
+  Portal.onBought = function (r) { track('remove_ads_result', { result: r }); var m = { pending: 'pending', error: 'buyErr' }[r]; if (m && inSettings()) settings(m); };
   /* Touche retour d'Android : vrai si le jeu s'en est servi. */
   Portal.back = function () {
     if (!$('voile').hidden) { close(); return true; }
@@ -351,6 +365,10 @@
       Object.keys(o).forEach(function (k) { if (k >= 6) save.days[k - 6] = o[k]; });
     }
     return setLang(window.ENIGME_LANG || save.lang || guess()).catch(function () { return setLang('fr'); });
-  }).then(function () { open(Math.max(0, today())); remind(); if (app) Portal.askShop(); });
+  }).then(function () { open(Math.max(0, today())); remind(); if (app) Portal.askShop();
+    if (!Portal.hasStats()) return;
+    if (save.stats === undefined && !Portal.mustAsk()) { save.stats = 1; store(); }
+    Portal.allowStats(!!save.stats); if (save.stats === undefined) askStats();
+  });
   window.__enigme = { open: open, today: today, load: load, setLang: setLang, get T() { return T; }, get cur() { return cur; }, get save() { return save; } };
 })();

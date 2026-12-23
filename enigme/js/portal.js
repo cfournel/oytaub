@@ -5,8 +5,26 @@
   function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
   function native(fn, fallback) { var n = window.NativeGame; return n ? safe(function () { return fn(n); }, fallback) : fallback; }
 
+  /* Site : Google Analytics, dont l'identifiant est posé par tools/site.py. Le script de Google n'est chargé qu'après l'accord. */
+  var GA = !window.NativeAds && window.ENIGME_GA, loaded = false;
+  function gtag() { if (window.dataLayer) window.dataLayer.push(arguments); }
+  function web(yes) {
+    window['ga-disable-' + GA] = !yes;
+    if (!yes) {
+      safe(function () { document.cookie.split(/; */).forEach(function (c) { c = c.split('=')[0]; if (/^_ga/.test(c)) ['', '; domain=' + location.hostname, '; domain=.' + location.hostname].forEach(function (d) { document.cookie = c + '=; max-age=0; path=/' + d; }); }); });
+      return;
+    }
+    if (loaded) return;
+    loaded = true; window.dataLayer = window.dataLayer || [];
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+    gtag('js', new Date());
+    gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 33696000 }); // 13 mois
+    var e = document.createElement('script'); e.async = true; e.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(e);
+  }
+
   var Portal = {
     name: 'none',
+    skipped: false,                     // dernière vidéo fermée avant la fin
     noAds: false, price: null,          // achat « retirer les publicités »
     nativeAd: function () {},           // appelés par l'app
     onShop: function () {}, onBought: function () {}, onResume: function () {}, reviewed: function () {}, notified: function () {},
@@ -33,6 +51,15 @@
       });
     },
 
+    /* Statistiques (Google Analytics) : rien ne part avant allowStats(true). L'Europe pose d'abord la question. */
+    hasStats: function () { return this.name === 'android' || !!GA; },
+    allowStats: function (yes) { if (GA) web(yes); else native(function (n) { n.allowStats(!!yes); }); },
+    track: function (event, data) { if (GA) gtag('event', event, data || {}); else native(function (n) { n.track(event, JSON.stringify(data || {})); }); },
+    mustAsk: function () {
+      var z = safe(function () { return Intl.DateTimeFormat().resolvedOptions().timeZone; }, '');
+      return !z || /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta)|Arctic\/|Africa\/Ceuta|America\/(Cayenne|Guadeloupe|Martinique|Marigot|St_Barthelemy)|Indian\/(Reunion|Mayotte))/.test(z);
+    },
+
     init: function () { if (window.NativeAds) this.name = 'android'; return Promise.resolve(); },
     locale: function () { return (navigator.language || 'en').toLowerCase(); },
     gameplayStart: function () {}, gameplayStop: function () {}, happytime: function () {},
@@ -42,7 +69,7 @@
       var self = this;
       if (!window.NativeAds) return Promise.resolve(false);
       return new Promise(function (resolve) {
-        self.nativeAd = function (event) { if (event === 'started') return; self.nativeAd = function () {}; resolve(event === 'finished'); };
+        self.nativeAd = function (event) { if (event === 'started') return; self.nativeAd = function () {}; self.skipped = event === 'skipped'; resolve(event === 'finished'); };
         window.NativeAds.show(type);
       });
     },

@@ -35,7 +35,7 @@ PRODUCTS = [
          privacy='/raft-diner/privacy{lang}',
          art='<img src="/assets/raft-diner.webp" srcset="/assets/raft-diner-960.webp 960w, /assets/raft-diner.webp 1600w" sizes="(max-width:560px) 660px, (max-width:860px) 100vw, max(50vw, 725px)" width="1600" height="708" loading="lazy" alt="{alt}">'),
     # Browser game: no store page and nothing collected, so no `play`, no `privacy`.
-    dict(id='enigme', name='Enigma of the Day', os='Web browser', cat='GameApplication', web='/enigme/{l}/',
+    dict(id='enigme', name='Small Town Liars', os='Web browser', cat='GameApplication', web='/enigme/{l}/',
          names={'fr': 'L’Énigme du Jour', 'es': 'El Enigma del Día', 'de': 'Das Rätsel des Tages', 'pt': 'O Enigma do Dia'},
          art='<img src="/assets/enigme.webp" width="960" height="792" loading="lazy" alt="{alt}">'),
 ]
@@ -44,7 +44,7 @@ PRODUCTS = [
 T = {
     'en': dict(
         title='Oytaub – Independent Android games, wellness and Wear OS apps', h1='Games to play and apps that look after you',
-        desc='Oytaub publishes independent games and apps: Onira, HydroPulse, PigWars, Raft Diner and Enigma of the Day.',
+        desc='Oytaub publishes independent games and apps: Onira, HydroPulse, PigWars, Raft Diner and Small Town Liars.',
         skip='Skip to the games and apps', badge='Get {n} on Google Play', web='Play in your browser', soon='Coming soon to Google Play',
         contact='Contact', contact_p='A question, a bug, an idea? Write to us.', privacy='Privacy policies',
         onira=('App for Android phones', 'Self-hypnosis sessions for sleep, stress and anxiety, narrated aloud while you close your eyes.', 'Free, no account. A one-time purchase removes the ads.', 'Onira home screen at night, with its list of sessions'),
@@ -99,15 +99,15 @@ T = {
 FAQ = {
     'en': dict(about='About Oytaub', items=[
         ('What does Oytaub publish?',
-         'Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, PigWars, a pig auto-battler for browser and Android, Raft Diner, a balancing game for Android, and Enigma of the Day, a daily detective game for browser.'),
+         'Oytaub is an independent publisher of games and apps. It publishes Onira, a self-hypnosis app for Android, HydroPulse, a water reminder for Wear OS watches, PigWars, a pig auto-battler for browser and Android, Raft Diner, a balancing game for Android, and Small Town Liars, a daily detective game for browser.'),
         ('Which games and apps are free?',
-         'Onira, PigWars and Raft Diner are free and show ads. In Onira and Raft Diner, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription. Enigma of the Day is free, with no ads.'),
+         'Onira, PigWars and Raft Diner are free and show ads. In Onira and Raft Diner, a one-time purchase removes them. HydroPulse is a one-time purchase, with no ads and no subscription. Small Town Liars is free, with no ads.'),
         ('Do I need an account?',
-         'No account is needed for Onira, HydroPulse, Raft Diner or Enigma of the Day.'),
+         'No account is needed for Onira, HydroPulse, Raft Diner or Small Town Liars.'),
         ('Which devices do they run on?',
-         'Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android. Raft Diner runs on Android. Enigma of the Day plays in a web browser, on a phone or a computer.'),
+         'Onira runs on Android phones. HydroPulse runs on watches with Wear OS 3.0 or later, such as Pixel Watch and Galaxy Watch 4 or later. PigWars plays in a web browser or on Android. Raft Diner runs on Android. Small Town Liars plays in a web browser, on a phone or a computer.'),
         ('Which languages are available?',
-         'Onira, HydroPulse and Enigma of the Day are available in English, French, Spanish, German and Portuguese.'),
+         'Onira, HydroPulse and Small Town Liars are available in English, French, Spanish, German and Portuguese.'),
     ]),
     'fr': dict(about='À propos d’Oytaub', items=[
         ('Que publie Oytaub ?',

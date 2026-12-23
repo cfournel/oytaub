@@ -17,8 +17,8 @@ STATS = {
 def policies(raft, contact):
     mail = f'Oytaub – <a href="mailto:{contact}">{contact}</a>'
     texts = {
-        'en': ('Enigma of the Day', 'Privacy policy',
-            'This policy explains what happens to your data when you play <b>Enigma of the Day</b>, the Android game published by Oytaub on Google Play. In short: we never ask who you are. The game relies on two Google services: ads (AdMob) and, only if you allow them where the law requires it, usage statistics (Google Analytics).', [
+        'en': ('Small Town Liars', 'Privacy policy',
+            'This policy explains what happens to your data when you play <b>Small Town Liars</b>, the Android game published by Oytaub on Google Play. In short: we never ask who you are. The game relies on two Google services: ads (AdMob) and, only if you allow them where the law requires it, usage statistics (Google Analytics).', [
             ('What we collect', ['The game has no account and no server of its own. We never see your name, email address, contacts, photos or exact location. We only see statistics from Google Analytics, as described below.']),
             ('What stays on your phone', ['Your cases, scores, notes and settings (language, sound, reminder) are saved only on your phone, in the app\'s storage. They are deleted when you uninstall the game or clear its data. If Android\'s backup is turned on, Android may include them in your own device backup, under your Google account.']),
             None,
